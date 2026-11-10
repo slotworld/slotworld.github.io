@@ -113,7 +113,7 @@ figcaption b{color:var(--ink);font-weight:600}
 .switch button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
 .screen{background:#05070c;border-radius:6px;overflow:hidden;box-shadow:0 30px 70px -35px rgba(10,15,30,.6)}
 .screen video{width:100%}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .cols div{color:var(--faint)} .cols .ours{color:var(--accent)}
 .cols div::before{content:"";display:inline-block;width:14px;height:1px;background:currentColor;vertical-align:4px;margin-right:8px}
 
@@ -266,26 +266,22 @@ footer i{font:italic 20px var(--serif);color:#dfe5ee}
 <section>
   <div class="wrap">
     <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sB)"></span>02 · Prediction</div>
-      <div><h2>Two hundred steps <em>from one frame</em></h2>
-      <p class="lede">Open-loop rollouts on real bimanual manipulation: one real frame and the recorded actions, then nothing but the model.</p></div></div>
+      <div><h2>Long horizons <em>from one frame</em></h2>
+      <p class="lede">Long-horizon open-loop rollouts on real bimanual manipulation: one real frame and the recorded actions, then nothing but the model, next to LPWM and IWS trained on the same data.</p></div></div>
     <div class="switch" role="tablist" aria-label="Task">
       <button role="tab" aria-selected="true" data-v="rope">Rope Routing</button>
       <button role="tab" aria-selected="false" data-v="tpushing">T-Pushing</button>
       <button role="tab" aria-selected="false" data-v="mug">Mug Grasping</button>
     </div>
     <div class="screen"><video id="vid" src="static/video/rope.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
-    <div class="cols"><div>Real</div><div class="ours">SlotWorld</div><div>IWS</div></div>
+    <div class="cols"><div>Real</div><div class="ours">SlotWorld</div><div>LPWM</div><div>IWS</div></div>
 
     <div style="margin-top:88px">
       <div class="sec-head" style="margin-bottom:28px"><div class="num">Air hockey</div>
-        <div><h3 style="font:400 clamp(28px,3.4vw,40px)/1.1 var(--serif);margin:0">A twenty-second rally, imagined</h3>
-        <p class="lede" style="font-size:18px">1,200 frames at 60&nbsp;Hz on a real table, predicted from the first ten frames and the mallet actions.</p></div></div>
-      <div class="rally">
-        <div></div><div class="t">0 s</div><div class="t">2 s</div><div class="t">5 s</div><div class="t">10 s</div><div class="t">20 s</div>
-        <div class="side">Real</div>
-        <img src="static/img/ah_gt_0.png" alt="real, 0 s"><img src="static/img/ah_gt_2.png" alt="real, 2 s"><img src="static/img/ah_gt_5.png" alt="real, 5 s"><img src="static/img/ah_gt_10.png" alt="real, 10 s"><img src="static/img/ah_gt_19.9.png" alt="real, 20 s">
-        <div class="side ours">SlotWorld</div>
-        <img src="static/img/ah_ours_0.png" alt="predicted, 0 s"><img src="static/img/ah_ours_2.png" alt="predicted, 2 s"><img src="static/img/ah_ours_5.png" alt="predicted, 5 s"><img src="static/img/ah_ours_10.png" alt="predicted, 10 s"><img src="static/img/ah_ours_19.9.png" alt="predicted, 20 s">
+        <div><h3 style="font:400 clamp(28px,3.4vw,40px)/1.1 var(--serif);margin:0">A long rally, imagined</h3>
+        <p class="lede" style="font-size:18px">A real table, predicted from the first ten frames and the mallet actions, next to LPWM and IWS.</p></div></div>
+      <div class="screen" style="max-width:860px"><video src="static/video/airhockey.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+      <p class="note" style="max-width:860px">SlotWorld stays consistent with the real table for longer: it keeps both mallets where they really are for the whole rally and tracks the puck through the first seconds, while IWS's puck drifts away and LPWM misplaces the puck and mallets from the start. Validation rally, open loop after the first ten frames.</p>
       </div>
     </div>
   </div>
