@@ -280,8 +280,14 @@ footer i{font:italic 20px var(--serif);color:#dfe5ee}
       <div class="sec-head" style="margin-bottom:28px"><div class="num">Air hockey</div>
         <div><h3 style="font:400 clamp(28px,3.4vw,40px)/1.1 var(--serif);margin:0">A long rally, imagined</h3>
         <p class="lede" style="font-size:18px">A real table, predicted from the first ten frames and the mallet actions, next to LPWM and IWS.</p></div></div>
-      <div class="screen" style="max-width:860px"><video src="static/video/airhockey.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
-      <p class="note" style="max-width:860px">SlotWorld stays consistent with the real table for longer: it keeps both mallets where they really are for the whole rally and tracks the puck through the first seconds, while IWS's puck drifts away and LPWM misplaces the puck and mallets from the start. Validation rally, open loop after the first ten frames.</p>
+      <div class="rally">
+        <div></div><div class="t">0 s</div><div class="t">2 s</div><div class="t">5 s</div><div class="t">10 s</div><div class="t">20 s</div>
+        <div class="side">Real</div><img src="static/img/ah_gt_0.png" alt="Real, 0 s" loading="lazy"><img src="static/img/ah_gt_2.png" alt="Real, 2 s" loading="lazy"><img src="static/img/ah_gt_5.png" alt="Real, 5 s" loading="lazy"><img src="static/img/ah_gt_10.png" alt="Real, 10 s" loading="lazy"><img src="static/img/ah_gt_19.9.png" alt="Real, 20 s" loading="lazy">
+        <div class="side ours">SlotWorld</div><img src="static/img/ah_ours_0.png" alt="SlotWorld, 0 s" loading="lazy"><img src="static/img/ah_ours_2.png" alt="SlotWorld, 2 s" loading="lazy"><img src="static/img/ah_ours_5.png" alt="SlotWorld, 5 s" loading="lazy"><img src="static/img/ah_ours_10.png" alt="SlotWorld, 10 s" loading="lazy"><img src="static/img/ah_ours_19.9.png" alt="SlotWorld, 20 s" loading="lazy">
+        <div class="side">LPWM</div><img src="static/img/ah_lpwm_0.png" alt="LPWM, 0 s" loading="lazy"><img src="static/img/ah_lpwm_2.png" alt="LPWM, 2 s" loading="lazy"><img src="static/img/ah_lpwm_5.png" alt="LPWM, 5 s" loading="lazy"><img src="static/img/ah_lpwm_10.png" alt="LPWM, 10 s" loading="lazy"><img src="static/img/ah_lpwm_19.9.png" alt="LPWM, 20 s" loading="lazy">
+        <div class="side">IWS</div><img src="static/img/ah_iws_0.png" alt="IWS, 0 s" loading="lazy"><img src="static/img/ah_iws_2.png" alt="IWS, 2 s" loading="lazy"><img src="static/img/ah_iws_5.png" alt="IWS, 5 s" loading="lazy"><img src="static/img/ah_iws_10.png" alt="IWS, 10 s" loading="lazy"><img src="static/img/ah_iws_19.9.png" alt="IWS, 20 s" loading="lazy">
+      </div>
+      <p class="note">SlotWorld stays consistent with the real table for longer: both mallets stay where they really are for the whole rally and the puck is tracked through the first seconds, while the IWS puck drifts away and LPWM places the puck and mallets wrongly from the start. Validation rally, open loop after the first ten frames.</p>
       </div>
     </div>
   </div>
