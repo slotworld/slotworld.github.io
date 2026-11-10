@@ -4,270 +4,438 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SlotWorld</title>
-<meta name="description" content="SlotWorld: an action-conditioned object-centric world model that predicts hundreds of steps from a single frame, and runs fast enough for planning, reinforcement learning and real-time play.">
+<meta name="description" content="SlotWorld: an object-centric world model whose state is a handful of slots on the hypersphere. Accurate, stable over hundreds of steps, and fast enough for planning, reinforcement learning and real-time play.">
 <meta property="og:title" content="SlotWorld: Object-Centric World Models with Slot-Routed Actions on the Hypersphere">
 <meta property="og:description" content="A world model whose state is a handful of object slots: accurate, stable over hundreds of steps, and fast.">
 <meta property="og:image" content="static/img/overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#fbfaf7; --surface:#ffffff; --ink:#1f2530; --muted:#5d6675; --faint:#8a93a2;
-  --line:#e6e2da; --accent:#c4512f; --accent-soft:#f6e6df; --blue:#2f6db0; --code:#f3f1ec;
-  --sA:#e67e22; --sB:#2980b9; --sC:#8e44ad; --sD:#7f8c8d;
-  --max:1040px; --narrow:760px;
+  /* slot palette, shared with Figure 1 */
+  --sA:#e8843a; --sB:#3a8fd0; --sC:#9a5cc4; --sD:#8c98a4;
+  --night:#0c1220; --night-2:#121a2c; --star:#cdd6e6;
+  --paper:#f7f4ee; --paper-2:#efeae0; --card:#fffdf9;
+  --ink:#1b2130; --muted:#5b6474; --faint:#8b93a1; --rule:#ddd6c9;
+  --accent:#c85a2e; --link:#2d6aa8; --code:#f1ece2;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --max:1120px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#14161a; --surface:#1b1e23; --ink:#e7e9ee; --muted:#a6adba; --faint:#7d8592;
-    --line:#2c3038; --accent:#ec7a57; --accent-soft:#3a241d; --blue:#6aa6e8; --code:#20242a;
+    --paper:#10151f; --paper-2:#151b27; --card:#171e2b;
+    --ink:#e8e6e1; --muted:#a9afba; --faint:#7b8391; --rule:#262e3d;
+    --accent:#f08a5d; --link:#7fb3e8; --code:#161d29;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#14161a; --surface:#1b1e23; --ink:#e7e9ee; --muted:#a6adba; --faint:#7d8592;
-  --line:#2c3038; --accent:#ec7a57; --accent-soft:#3a241d; --blue:#6aa6e8; --code:#20242a;
+  --paper:#10151f; --paper-2:#151b27; --card:#171e2b;
+  --ink:#e8e6e1; --muted:#a9afba; --faint:#7b8391; --rule:#262e3d;
+  --accent:#f08a5d; --link:#7fb3e8; --code:#161d29;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
-img,video{max-width:100%;display:block}
-a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,video,canvas{display:block;max-width:100%}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 16px}
-.narrow{max-width:var(--narrow);margin:0 auto}
-/* hero */
-header.hero{padding:64px 0 28px;text-align:center}
-.hero h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(34px,6vw,56px);line-height:1.05;margin:0;letter-spacing:-.01em}
-.hero h1 .dot{color:var(--accent)}
-.hero .sub{font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:clamp(18px,2.6vw,24px);color:var(--muted);margin:12px auto 0;max-width:720px;line-height:1.3}
-.authors{margin:26px auto 0;font-size:17px;line-height:1.9;max-width:760px}
-.authors span{white-space:nowrap;margin:0 10px}
-.authors sup{color:var(--faint);font-size:.7em;margin-left:1px}
-.affil{color:var(--muted);font-size:15px;margin-top:4px}
-.affil span{margin:0 10px;white-space:nowrap}
-.note{color:var(--faint);font-size:13px;margin-top:4px}
-.buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500;font-size:15px}
-.btn:hover{text-decoration:none;opacity:.88}
-.btn.soon{background:transparent;color:var(--muted);border:1px solid var(--line);cursor:default}
-.btn svg{width:16px;height:16px}
-/* sections */
-section{padding:44px 0;border-top:1px solid var(--line)}
-section:first-of-type{border-top:0}
-h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:30px;margin:0 0 6px;letter-spacing:-.005em}
-.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
-.lead{color:var(--muted);margin:0 0 22px}
-p{margin:0 0 14px}
-.abstract{font-size:17px}
+.measure{max-width:680px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:radial-gradient(120% 90% at 70% 40%,#18233b 0%,var(--night) 60%);color:#eef1f6;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;min-height:min(92vh,820px);display:flex;flex-direction:column;justify-content:center;padding-top:72px;padding-bottom:56px;pointer-events:none}
+.hero .wrap *{pointer-events:auto}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:#9fb0c8}
+.hero h1{font:400 clamp(64px,12vw,148px)/.9 var(--serif);margin:18px 0 0;letter-spacing:-.02em}
+.hero h1 i{color:var(--sA)}
+.hero .sub{font:italic 400 clamp(20px,2.8vw,30px)/1.25 var(--serif);color:#c9d3e2;max-width:640px;margin:18px 0 0}
+.authors{margin-top:40px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:16px;max-width:640px}
+.authors span{white-space:nowrap}
+.authors sup{font-size:.68em;color:#8ea0ba;margin-left:2px}
+.affil{margin-top:10px;color:#9fb0c8;font-size:14px;display:flex;gap:18px;flex-wrap:wrap}
+.affil small{color:#7d8ea8}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#eef1f6;font:500 14px var(--sans);background:rgba(255,255,255,.04);backdrop-filter:blur(6px)}
+.pill:hover{text-decoration:none;background:rgba(255,255,255,.1)}
+.pill.soon{color:#93a3bb;cursor:default}
+.pill.soon:hover{background:rgba(255,255,255,.04)}
+.pill svg{width:15px;height:15px}
+.legend{position:absolute;right:16px;bottom:22px;display:flex;gap:14px;font:500 11px var(--mono);color:#8ea0ba;letter-spacing:.06em;pointer-events:none}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.scroll-cue{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:1px;height:38px;background:linear-gradient(#8ea0ba,transparent)}
+
+/* ---------- sections ---------- */
+section{padding:96px 0;position:relative}
+section + section{border-top:1px solid var(--rule)}
+.sec-head{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:baseline;margin-bottom:40px}
+.num{white-space:nowrap;font:500 12px var(--mono);letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
+.num .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:10px;vertical-align:1px}
+h2{font:400 clamp(36px,5vw,56px)/1.02 var(--serif);margin:0;letter-spacing:-.01em}
+h2 em{color:var(--accent);font-style:italic}
+.lede{font:400 clamp(19px,2vw,22px)/1.55 var(--serif);color:var(--muted);margin:16px 0 0;max-width:720px}
+.indent{margin-left:174px}
+p{margin:0 0 16px}
 figure{margin:0}
-figcaption{color:var(--muted);font-size:14px;margin-top:10px;line-height:1.55}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
-.fig-white{background:#fff;border-radius:12px;padding:14px;border:1px solid var(--line)}
-/* three properties */
-.props{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
-.prop h3{margin:0 0 4px;font-size:17px}
-.prop p{margin:0;color:var(--muted);font-size:15px}
-.prop .n{font-family:"Source Serif 4",serif;font-size:30px;color:var(--accent);line-height:1}
-/* video tabs */
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:500 14px Inter,sans-serif;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.vlabels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;font-size:14px;font-weight:600}
-.vlabels div:nth-child(1){color:var(--muted)} .vlabels div:nth-child(2){color:var(--accent)} .vlabels div:nth-child(3){color:var(--faint)}
-video{width:100%;border-radius:10px;background:#000;border:1px solid var(--line)}
-/* air hockey strip */
-.strip{display:grid;grid-template-columns:auto repeat(5,1fr);gap:6px;align-items:center}
-.strip .rl{font-size:13px;font-weight:600;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
-.strip .rl.ours{color:var(--accent)}
-.strip img{border-radius:6px;width:100%}
-.strip .t{text-align:center;font-size:13px;color:var(--faint)}
-/* tables */
-.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-.tbl th,.tbl td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
-.tbl th:first-child,.tbl td:first-child{text-align:left}
-.tbl thead th{font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-.tbl tr.ours td{font-weight:600} .tbl tr.ours td:first-child{color:var(--accent)}
-.scroll{overflow-x:auto}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
-.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.tiles figure img{border-radius:8px;aspect-ratio:1;object-fit:cover;width:100%}
-.tiles figcaption{margin-top:4px;font-size:13px;text-align:center}
-pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;margin:0}
-footer{padding:36px 0 56px;color:var(--faint);font-size:13px;text-align:center;border-top:1px solid var(--line)}
-@media (max-width:760px){
-  .props,.two{grid-template-columns:1fr}
-  .tiles{grid-template-columns:repeat(3,1fr)}
-  header.hero{padding-top:40px}
-  section{padding:34px 0}
-  .strip{gap:3px}
+figcaption{font-size:14px;color:var(--muted);line-height:1.6;margin-top:14px}
+figcaption b{color:var(--ink);font-weight:600}
+
+/* abstract */
+.abstract{display:grid;grid-template-columns:150px 1fr;gap:24px}
+.sec-head>*,.abstract>*,.duo>*{min-width:0}
+.abstract .body p{font:400 clamp(19px,1.9vw,22px)/1.6 var(--serif);color:var(--ink)}
+.abstract .body p:first-child::first-letter{font-size:3.3em;float:left;line-height:.82;margin:6px 10px 0 0;color:var(--accent)}
+.triad{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:40px;border-top:1px solid var(--rule)}
+.triad div{padding:22px 22px 0 0}
+.triad div + div{padding-left:22px;border-left:1px solid var(--rule)}
+.triad h3{font:400 30px/1 var(--serif);margin:0 0 8px}
+.triad p{font-size:15px;color:var(--muted);margin:0}
+
+/* figure frame */
+.plate{background:#fff;border-radius:4px;padding:clamp(10px,2vw,24px);box-shadow:0 1px 0 var(--rule),0 24px 60px -30px rgba(20,30,50,.35)}
+
+/* method */
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:40px 56px;margin-top:56px}
+.step{border-top:2px solid var(--c);padding-top:18px}
+.step .k{font:500 11px var(--mono);letter-spacing:.18em;color:var(--c);text-transform:uppercase}
+.step h3{font:400 28px/1.1 var(--serif);margin:8px 0 10px}
+.step p{color:var(--muted);font-size:15.5px;margin:0}
+
+/* video */
+.switch{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:4px;gap:2px;background:var(--card);margin-bottom:20px;flex-wrap:wrap}
+.switch button{border:0;background:transparent;color:var(--muted);font:500 14px var(--sans);padding:7px 16px;border-radius:999px;cursor:pointer}
+.switch button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.screen{background:#05070c;border-radius:6px;overflow:hidden;box-shadow:0 30px 70px -35px rgba(10,15,30,.6)}
+.screen video{width:100%}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.cols div{color:var(--faint)} .cols .ours{color:var(--accent)}
+.cols div::before{content:"";display:inline-block;width:14px;height:1px;background:currentColor;vertical-align:4px;margin-right:8px}
+
+/* air hockey */
+.rally{display:grid;grid-template-columns:28px repeat(5,1fr);gap:8px;align-items:center}
+.rally img{width:100%;border-radius:3px}
+.rally .t{font:500 11px var(--mono);color:var(--faint);letter-spacing:.1em}
+.rally .side{font:500 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center}
+.rally .side.ours{color:var(--accent)}
+.timeline{grid-column:2/-1;height:1px;background:var(--rule);position:relative;margin:6px 0 2px}
+
+/* numbers */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);margin-top:8px}
+.stat{padding:26px 22px 24px 0}
+.stat + .stat{padding-left:22px;border-left:1px solid var(--rule)}
+.stat .v{font:400 clamp(48px,6vw,72px)/1 var(--serif);letter-spacing:-.02em}
+.stat .v small{font-size:.45em;color:var(--muted);margin-left:2px}
+.stat .l{font-size:14px;color:var(--muted);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--ink)}
+tr.ours td{color:var(--ink);font-weight:600}
+tr.ours td:first-child{color:var(--accent)}
+td.dim{color:var(--faint)}
+.tablewrap{overflow-x:auto}
+.note{font-size:13px;color:var(--faint);margin-top:12px}
+
+/* control */
+.duo{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:start}
+.panel h3{font:400 30px/1.1 var(--serif);margin:0 0 12px}
+.panel h3 .k{display:block;font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.panel p{color:var(--muted);font-size:15.5px}
+.bar{display:grid;grid-template-columns:120px 1fr 52px;gap:12px;align-items:center;font-size:14px;margin:10px 0}
+.bar .track{height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:var(--faint);border-radius:999px}
+.bar.ours .fill{background:var(--accent)}
+.bar.ours span:first-child{color:var(--accent);font-weight:600}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bars h4{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:22px 0 4px}
+
+/* benchmarks */
+.gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px}
+.gallery img{aspect-ratio:1;object-fit:cover;width:100%;border-radius:3px;filter:saturate(.95)}
+.gallery figcaption{margin-top:8px;font-size:13px;color:var(--ink)}
+.gallery figcaption small{display:block;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+
+pre{background:var(--code);border-left:2px solid var(--accent);padding:20px 22px;overflow-x:auto;font:13px/1.65 var(--mono);margin:0;color:var(--ink)}
+footer{background:var(--night);color:#8ea0ba;padding:44px 0 52px;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer i{font:italic 20px var(--serif);color:#dfe5ee}
+
+@media (max-width:820px){
+  .sec-head,.abstract{grid-template-columns:1fr;gap:10px}
+  .indent{margin-left:0}
+  .steps,.duo{grid-template-columns:1fr;gap:36px}
+  .triad,.stats{grid-template-columns:1fr}
+  .triad div + div,.stat + .stat{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  section{padding:64px 0}
+  .legend{display:none}
+  .rally{gap:4px;grid-template-columns:18px repeat(5,1fr)}
+  .bar{grid-template-columns:90px 1fr 46px}
 }
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
-<header class="hero wrap">
-  <h1>SlotWorld<span class="dot">.</span></h1>
-  <div class="sub">Object-Centric World Models with Slot-Routed Actions on the Hypersphere</div>
-  <div class="authors">
-    <span>Liangguang Zhou<sup>1,2,*</sup></span>
-    <span>Charles Cheng Ji<sup>1,*</sup></span>
-    <span>Tianxing Zhou<sup>1,2</sup></span>
-    <span>Lerrel Pinto<sup>1</sup></span>
-    <span>Nicklas Hansen<sup>1,†</sup></span>
-    <span>Irmak Guzey<sup>1,†</sup></span>
+<header class="hero">
+  <canvas id="sphere" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow">An object-centric world model</div>
+    <h1>Slot<i>World</i></h1>
+    <p class="sub">Object-centric world models with slot-routed actions on the hypersphere</p>
+    <div class="authors">
+      <span>Liangguang Zhou<sup>1,2*</sup></span>
+      <span>Charles Cheng Ji<sup>1*</sup></span>
+      <span>Tianxing Zhou<sup>1,2</sup></span>
+      <span>Lerrel Pinto<sup>1</sup></span>
+      <span>Nicklas Hansen<sup>1†</sup></span>
+      <span>Irmak Guzey<sup>1†</sup></span>
+    </div>
+    <div class="affil"><span><sup>1</sup>New York University</span><span><sup>2</sup>Tsinghua University</span><small>* equal contribution · † equal advising</small></div>
+    <div class="links">
+      <!-- TODO: point these at arXiv / code / demo and drop the "soon" class -->
+      <a class="pill soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper · soon</a>
+      <a class="pill soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code · soon</a>
+      <a class="pill soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg>Play it in your browser · soon</a>
+    </div>
   </div>
-  <div class="affil"><span><sup>1</sup>New York University</span><span><sup>2</sup>Tsinghua University</span></div>
-  <div class="note">* Equal contribution &nbsp;·&nbsp; † Equal advising</div>
-  <div class="buttons">
-    <!-- TODO: replace href="#" with the arXiv / code / demo links and drop the "soon" class -->
-    <a class="btn soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper (coming soon)</a>
-    <a class="btn soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code (coming soon)</a>
-    <a class="btn soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>Play in your browser (coming soon)</a>
-  </div>
+  <div class="legend"><span><b style="background:var(--sA)"></b>left mallet</span><span><b style="background:var(--sB)"></b>right mallet</span><span><b style="background:var(--sC)"></b>puck</span><span><b style="background:var(--sD)"></b>table</span></div>
+  <div class="scroll-cue"></div>
 </header>
 
-<main class="wrap">
+<main>
 
 <section>
-  <figure class="fig-white">
-    <img src="static/img/overview.png" alt="SlotWorld pipeline: frames are encoded into object slots by Slot Attention, the dynamics model advances the slots on the unit hypersphere under the action, and a decoder renders predicted frames only for viewing.">
-  </figure>
-  <figcaption class="narrow" style="text-align:center"><b>SlotWorld in one picture.</b> Slot Attention turns each frame into a few object slots (here: two mallets, the puck and the table). The dynamics model moves the slots on the unit hypersphere under the action, and its predictions are fed back to roll out hundreds of steps. Frames are only decoded when we want to look at them.</figcaption>
-</section>
-
-<section class="narrow">
-  <div class="kicker">Abstract</div>
-  <p class="abstract">We present SlotWorld, an action-conditioned world model that describes every frame with a handful of object slots and models how they change over time under the robot's actions, predicting hundreds of steps from a single frame. This is a step toward world models that are useful for robot learning, where existing models are either accurate but too slow to roll out at scale, or fast but unable to stay accurate over long horizons. SlotWorld is simple and efficient: its compact object-level state makes rollouts up to two orders of magnitude faster than prior world models, fast enough for real-time interaction on consumer hardware.</p>
-  <p class="abstract">It predicts long rollouts of real bimanual manipulation and real air hockey more accurately than prior latent and object-centric world models. Its slots also make downstream control effective: planning with SlotWorld succeeds more often than with world models built on pre-trained features while being about 100× faster, policies trained entirely inside it outperform policies trained inside a world model with a frozen latent space, and as a frozen backbone its slots match pre-trained encoders for behavior cloning.</p>
-  <div class="props">
-    <div class="card prop"><div class="n">01</div><h3>Accurate</h3><p>Objects keep their shape and move as they would on the real robot.</p></div>
-    <div class="card prop"><div class="n">02</div><h3>Stable</h3><p>Slots stay on the hypersphere, so rollouts hold up over hundreds of steps.</p></div>
-    <div class="card prop"><div class="n">03</div><h3>Fast</h3><p>A small Transformer over a few dozen tokens, decoded only when you look.</p></div>
-  </div>
-</section>
-
-<section>
-  <div class="kicker">Method</div>
-  <h2>A world made of slots</h2>
-  <div class="narrow">
-    <p><b>Consistent slots.</b> Slot Attention encodes every frame independently from the same learned initial slots, so the <i>n</i>-th slot describes the same entity throughout a video. No tracking, no supervision.</p>
-    <p><b>Slot-routed actions.</b> The action reaches each slot through its own FiLM scale and shift, so the model learns which entities an action moves and which it leaves alone.</p>
-    <p><b>Dynamics on the hypersphere.</b> Encoded and predicted slots live on the same unit sphere, and the dynamics predicts a residual step on it. Its outputs are valid inputs, so the model can be rolled out autoregressively for hundreds of steps without drifting off the data.</p>
-    <p><b>Trained end-to-end from pixels.</b> A reconstruction loss ties each frame to its own slots and a consistency loss ties predicted slots to the encoded slots of the next frame. Nothing is pre-trained or frozen.</p>
-  </div>
-</section>
-
-<section>
-  <div class="kicker">Video prediction</div>
-  <h2>Hundreds of steps from one frame</h2>
-  <p class="lead">Open-loop rollouts on real bimanual manipulation from IWS: 200 frames predicted from a single frame and the recorded actions, compared with IWS trained on the same data.</p>
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-v="rope">Rope Routing</button>
-    <button class="tab" role="tab" aria-selected="false" data-v="tpushing">T-Pushing</button>
-    <button class="tab" role="tab" aria-selected="false" data-v="mug">Mug Grasping</button>
-  </div>
-  <video id="vid" src="static/video/rope.mp4" autoplay muted loop playsinline preload="metadata"></video>
-  <div class="vlabels"><div>Ground truth</div><div>SlotWorld (ours)</div><div>IWS</div></div>
-</section>
-
-<section>
-  <div class="kicker">Real air hockey</div>
-  <h2>A 20-second rally, imagined</h2>
-  <p class="lead">1,200 frames at 60&nbsp;Hz predicted from the first 10 real frames and the recorded mallet actions.</p>
-  <div class="strip">
-    <div></div>
-    <div class="t">0 s</div><div class="t">2 s</div><div class="t">5 s</div><div class="t">10 s</div><div class="t">20 s</div>
-    <div class="rl">Real</div>
-    <img src="static/img/ah_gt_0.png" alt="real frame at 0 s"><img src="static/img/ah_gt_2.png" alt="real frame at 2 s"><img src="static/img/ah_gt_5.png" alt="real frame at 5 s"><img src="static/img/ah_gt_10.png" alt="real frame at 10 s"><img src="static/img/ah_gt_19.9.png" alt="real frame at 20 s">
-    <div class="rl ours">SlotWorld</div>
-    <img src="static/img/ah_ours_0.png" alt="predicted frame at 0 s"><img src="static/img/ah_ours_2.png" alt="predicted frame at 2 s"><img src="static/img/ah_ours_5.png" alt="predicted frame at 5 s"><img src="static/img/ah_ours_10.png" alt="predicted frame at 10 s"><img src="static/img/ah_ours_19.9.png" alt="predicted frame at 20 s">
-  </div>
-</section>
-
-<section>
-  <div class="kicker">Speed</div>
-  <h2>Two orders of magnitude faster</h2>
-  <p class="lead">Environment steps per second for the air-hockey world models on one RTX 5090, each in its fastest measured setting.</p>
-  <div class="scroll card">
-    <table class="tbl">
-      <thead><tr><th>Model</th><th>Dynamics, 1 env</th><th>Dynamics, peak</th><th>With decoding, 1 env</th><th>With decoding, peak</th></tr></thead>
-      <tbody>
-        <tr><td>LPWM</td><td>28</td><td>28</td><td>24</td><td>24</td></tr>
-        <tr><td>IWS</td><td>483</td><td>640</td><td>114</td><td>210</td></tr>
-        <tr class="ours"><td>SlotWorld</td><td>9,224</td><td>201k</td><td>5,569</td><td>22.8k</td></tr>
-        <tr><td style="color:var(--muted)">SlotWorld / IWS</td><td>19×</td><td>315×</td><td>49×</td><td>109×</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section>
-  <div class="kicker">Control</div>
-  <h2>A world to plan, learn and imitate in</h2>
-  <div class="two">
-    <div>
-      <figure class="fig-white"><img src="static/img/browser_demo.png" alt="Browser demo: a person plays real air hockey against a policy trained inside SlotWorld, rendered at 60 fps with WebGPU."></figure>
-      <figcaption><b>Reinforcement learning in imagination.</b> A PPO policy trained only inside SlotWorld (32M steps, 3.7&nbsp;min on one RTX 5090) beats a policy trained inside IWS, judged in SlotWorld and in a physics simulator of the table. The browser version runs the world model and the policy at 60&nbsp;fps on your own GPU.</figcaption>
+  <div class="wrap">
+    <div class="abstract">
+      <div class="num">Abstract</div>
+      <div class="body measure" style="max-width:760px">
+        <p>We present SlotWorld, an action-conditioned world model that describes every frame with a handful of object slots and models how they change over time under the robot's actions, predicting hundreds of steps from a single frame. Existing world models are either accurate but too slow to roll out at scale, or fast but unable to stay accurate over long horizons. SlotWorld's compact object-level state makes rollouts up to two orders of magnitude faster than prior world models, fast enough for real-time interaction on consumer hardware.</p>
+        <p>It predicts long rollouts of real bimanual manipulation and real air hockey more accurately than prior latent and object-centric world models. Planning with it succeeds more often than with world models built on pre-trained features, policies trained entirely inside it beat policies trained inside a world model with a frozen latent space, and its slots match pre-trained encoders as a frozen backbone for behavior cloning.</p>
+        <div class="triad">
+          <div><h3>Accurate</h3><p>Objects keep their shape and move as they do on the real robot.</p></div>
+          <div><h3>Stable</h3><p>Slots stay on the sphere, so rollouts hold for hundreds of steps.</p></div>
+          <div><h3>Fast</h3><p>A small Transformer over a few dozen tokens, decoded only to look.</p></div>
+        </div>
+      </div>
     </div>
-    <div>
-      <div class="card scroll">
-        <table class="tbl">
-          <thead><tr><th>Planning success (%)</th><th>PushT</th><th>Cube</th><th>Reacher</th></tr></thead>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sA)"></span>01 · Method</div>
+      <div><h2>A world made of <em>slots</em></h2>
+      <p class="lede">Each frame becomes a few object slots. The dynamics moves them on a sphere under the action, and the prediction is fed back in.</p></div></div>
+    <figure class="plate">
+      <img src="static/img/overview.png" alt="SlotWorld pipeline: frames are encoded into object slots by Slot Attention, the dynamics model advances the slots on the unit hypersphere under the action, and a decoder renders predicted frames only for viewing.">
+    </figure>
+    <div class="steps">
+      <div class="step" style="--c:var(--sA)"><div class="k">Perceive</div><h3>Consistent slots</h3><p>Slot Attention encodes every frame independently from the same learned initial slots, so the <i>n</i>-th slot describes the same entity throughout a video, with no tracking and no labels.</p></div>
+      <div class="step" style="--c:var(--sB)"><div class="k">Act</div><h3>Slot-routed actions</h3><p>The action reaches each slot through its own FiLM scale and shift, so the model learns which entities an action moves and which it leaves alone.</p></div>
+      <div class="step" style="--c:var(--sC)"><div class="k">Predict</div><h3>Steps on the hypersphere</h3><p>Encoded and predicted slots share one unit sphere and the dynamics takes a residual step on it. Its outputs are valid inputs, so rollouts run for hundreds of steps without drifting.</p></div>
+      <div class="step" style="--c:var(--sD)"><div class="k">Learn</div><h3>End to end from pixels</h3><p>Each frame is reconstructed from its own slots, and predicted slots are matched to the encoded slots of the next frame. Nothing is pre-trained or frozen.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sB)"></span>02 · Prediction</div>
+      <div><h2>Two hundred steps <em>from one frame</em></h2>
+      <p class="lede">Open-loop rollouts on real bimanual manipulation: one real frame and the recorded actions, then nothing but the model.</p></div></div>
+    <div class="switch" role="tablist" aria-label="Task">
+      <button role="tab" aria-selected="true" data-v="rope">Rope Routing</button>
+      <button role="tab" aria-selected="false" data-v="tpushing">T-Pushing</button>
+      <button role="tab" aria-selected="false" data-v="mug">Mug Grasping</button>
+    </div>
+    <div class="screen"><video id="vid" src="static/video/rope.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+    <div class="cols"><div>Real</div><div class="ours">SlotWorld</div><div>IWS</div></div>
+
+    <div style="margin-top:88px">
+      <div class="sec-head" style="margin-bottom:28px"><div class="num">Air hockey</div>
+        <div><h3 style="font:400 clamp(28px,3.4vw,40px)/1.1 var(--serif);margin:0">A twenty-second rally, imagined</h3>
+        <p class="lede" style="font-size:18px">1,200 frames at 60&nbsp;Hz on a real table, predicted from the first ten frames and the mallet actions.</p></div></div>
+      <div class="rally">
+        <div></div><div class="t">0 s</div><div class="t">2 s</div><div class="t">5 s</div><div class="t">10 s</div><div class="t">20 s</div>
+        <div class="side">Real</div>
+        <img src="static/img/ah_gt_0.png" alt="real, 0 s"><img src="static/img/ah_gt_2.png" alt="real, 2 s"><img src="static/img/ah_gt_5.png" alt="real, 5 s"><img src="static/img/ah_gt_10.png" alt="real, 10 s"><img src="static/img/ah_gt_19.9.png" alt="real, 20 s">
+        <div class="side ours">SlotWorld</div>
+        <img src="static/img/ah_ours_0.png" alt="predicted, 0 s"><img src="static/img/ah_ours_2.png" alt="predicted, 2 s"><img src="static/img/ah_ours_5.png" alt="predicted, 5 s"><img src="static/img/ah_ours_10.png" alt="predicted, 10 s"><img src="static/img/ah_ours_19.9.png" alt="predicted, 20 s">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sC)"></span>03 · Speed</div>
+      <div><h2>Two orders of <em>magnitude</em></h2>
+      <p class="lede">Environment steps per second of the air-hockey world models on one RTX&nbsp;5090, each in its fastest measured setting.</p></div></div>
+    <div class="indent">
+      <div class="stats">
+        <div class="stat"><div class="v">201k</div><div class="l">dynamics steps per second, batched (315× IWS)</div></div>
+        <div class="stat"><div class="v">22.8k</div><div class="l">decoded frames per second, batched (109× IWS)</div></div>
+        <div class="stat"><div class="v">60<small>fps</small></div><div class="l">in a web browser, on your own GPU</div></div>
+      </div>
+      <div class="tablewrap" style="margin-top:36px">
+        <table>
+          <thead><tr><th>Model</th><th>Dynamics · 1 env</th><th>Dynamics · peak</th><th>Decoded · 1 env</th><th>Decoded · peak</th></tr></thead>
           <tbody>
-            <tr><td>LeWM</td><td>67.3</td><td>49.3</td><td>23.3</td></tr>
-            <tr><td>DINO-WM</td><td>65.3</td><td>59.3</td><td>44.7</td></tr>
-            <tr class="ours"><td>SlotWorld</td><td>82.0</td><td>69.3</td><td>61.3</td></tr>
+            <tr><td>LPWM</td><td>28</td><td>28</td><td>24</td><td>24</td></tr>
+            <tr><td>IWS</td><td>483</td><td>640</td><td>114</td><td>210</td></tr>
+            <tr class="ours"><td>SlotWorld</td><td>9,224</td><td>201k</td><td>5,569</td><td>22.8k</td></tr>
+            <tr><td class="dim">SlotWorld / IWS</td><td class="dim">19×</td><td class="dim">315×</td><td class="dim">49×</td><td class="dim">109×</td></tr>
           </tbody>
         </table>
       </div>
-      <figcaption><b>Goal-conditioned planning.</b> The same CEM planner for every model, goals 25 raw actions ahead, 150 cases per task. One SlotWorld search takes under half a second, about 100× less than with DINO-WM.</figcaption>
-      <p style="margin-top:18px"><b>Behavior cloning.</b> Plugged into Patch Policy as a frozen visual backbone, SlotWorld's few slots per frame match pre-trained encoders with hundreds of patch tokens on PushT and two-cube stacking.</p>
     </div>
   </div>
 </section>
 
 <section>
-  <div class="kicker">Benchmarks</div>
-  <h2>Where we test it</h2>
-  <p class="lead">Five real-robot datasets for video prediction (air hockey is also used for RL), three simulated planning tasks and two behavior-cloning tasks.</p>
-  <div class="tiles">
-    <figure><img src="static/img/tpushing_sq.png" alt=""><figcaption>T-Pushing</figcaption></figure>
-    <figure><img src="static/img/rope_sq.png" alt=""><figcaption>Rope Routing</figcaption></figure>
-    <figure><img src="static/img/mug_sq.png" alt=""><figcaption>Mug Grasping</figcaption></figure>
-    <figure><img src="static/img/sweep_sq.png" alt=""><figcaption>Pile Sweeping</figcaption></figure>
-    <figure><img src="static/img/table_photo_sq.png" alt=""><figcaption>Air hockey</figcaption></figure>
-    <figure><img src="static/img/sim_pusht.png" alt=""><figcaption>PushT (planning)</figcaption></figure>
-    <figure><img src="static/img/sim_cube.png" alt=""><figcaption>Cube</figcaption></figure>
-    <figure><img src="static/img/sim_reacher.png" alt=""><figcaption>Reacher</figcaption></figure>
-    <figure><img src="static/img/bc_pusht.png" alt=""><figcaption>PushT (BC)</figcaption></figure>
-    <figure><img src="static/img/bc_twocube_sq.png" alt=""><figcaption>Two-cube stacking</figcaption></figure>
+  <div class="wrap">
+    <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sD)"></span>04 · Control</div>
+      <div><h2>A world to <em>plan, learn</em> and imitate in</h2></div></div>
+    <div class="duo">
+      <div class="panel">
+        <figure class="plate" style="padding:0;overflow:hidden;border-radius:6px"><img src="static/img/browser_demo.png" alt="Browser demo: a person plays real air hockey against a policy trained inside SlotWorld, rendered at 60 fps with WebGPU."></figure>
+        <h3 style="margin-top:28px"><span class="k">Reinforcement learning in imagination</span>Learn to play in minutes</h3>
+        <p>A PPO policy trained only inside SlotWorld (32M steps in 3.7&nbsp;min on one RTX&nbsp;5090) wins 92% of the decided games against the same recipe trained inside IWS, and 82.5% when the two are judged in a physics simulator of the table. The browser version runs the world model and the policy at 60&nbsp;fps on your own GPU.</p>
+      </div>
+      <div class="panel">
+        <h3><span class="k">Goal-conditioned planning</span>Plans that reach the goal</h3>
+        <p>The same CEM planner for every model, with goals 25 actions ahead. One SlotWorld search takes under half a second, about 100× less than with DINO-WM.</p>
+        <div class="bars">
+          <h4>PushT</h4>
+          <div class="bar"><span>LeWM</span><div class="track"><div class="fill" style="width:67.3%"></div></div><span>67.3</span></div>
+          <div class="bar"><span>DINO-WM</span><div class="track"><div class="fill" style="width:65.3%"></div></div><span>65.3</span></div>
+          <div class="bar ours"><span>SlotWorld</span><div class="track"><div class="fill" style="width:82%"></div></div><span>82.0</span></div>
+          <h4>Cube</h4>
+          <div class="bar"><span>LeWM</span><div class="track"><div class="fill" style="width:49.3%"></div></div><span>49.3</span></div>
+          <div class="bar"><span>DINO-WM</span><div class="track"><div class="fill" style="width:59.3%"></div></div><span>59.3</span></div>
+          <div class="bar ours"><span>SlotWorld</span><div class="track"><div class="fill" style="width:69.3%"></div></div><span>69.3</span></div>
+          <h4>Reacher</h4>
+          <div class="bar"><span>LeWM</span><div class="track"><div class="fill" style="width:23.3%"></div></div><span>23.3</span></div>
+          <div class="bar"><span>DINO-WM</span><div class="track"><div class="fill" style="width:44.7%"></div></div><span>44.7</span></div>
+          <div class="bar ours"><span>SlotWorld</span><div class="track"><div class="fill" style="width:61.3%"></div></div><span>61.3</span></div>
+        </div>
+        <p class="note">Success rate (%), 150 cases per task.</p>
+        <h3 style="margin-top:40px"><span class="k">Behavior cloning</span>A few slots are enough</h3>
+        <p>As a frozen visual backbone for Patch Policy, SlotWorld's few slots per frame match pre-trained encoders that use hundreds of patch tokens, on PushT and two-cube stacking.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section>
-  <div class="kicker">Citation</div>
-  <h2>BibTeX</h2>
-  <!-- TODO: update with the arXiv id once posted -->
-  <pre>@article{zhou2026slotworld,
-  title   = {SlotWorld: Object-Centric World Models with Slot-Routed Actions on the Hypersphere},
-  author  = {Zhou, Liangguang and Ji, Charles Cheng and Zhou, Tianxing and Pinto, Lerrel and Hansen, Nicklas and Guzey, Irmak},
+  <div class="wrap">
+    <div class="sec-head"><div class="num">05 · Benchmarks</div>
+      <div><h2>Real tables, <em>simulated</em> tasks</h2>
+      <p class="lede">Five real-robot datasets for prediction (air hockey also for RL), three tasks for planning, two for behavior cloning.</p></div></div>
+    <div class="gallery">
+      <figure><img src="static/img/tpushing_sq.png" alt="" loading="lazy"><figcaption><small>Real · prediction</small>T-Pushing</figcaption></figure>
+      <figure><img src="static/img/rope_sq.png" alt="" loading="lazy"><figcaption><small>Real · prediction</small>Rope Routing</figcaption></figure>
+      <figure><img src="static/img/mug_sq.png" alt="" loading="lazy"><figcaption><small>Real · prediction</small>Mug Grasping</figcaption></figure>
+      <figure><img src="static/img/sweep_sq.png" alt="" loading="lazy"><figcaption><small>Real · prediction</small>Pile Sweeping</figcaption></figure>
+      <figure><img src="static/img/table_photo_sq.png" alt="" loading="lazy"><figcaption><small>Real · prediction, RL</small>Air hockey</figcaption></figure>
+      <figure><img src="static/img/sim_pusht.png" alt="" loading="lazy"><figcaption><small>Sim · planning</small>PushT</figcaption></figure>
+      <figure><img src="static/img/sim_cube.png" alt="" loading="lazy"><figcaption><small>Sim · planning</small>Cube</figcaption></figure>
+      <figure><img src="static/img/sim_reacher.png" alt="" loading="lazy"><figcaption><small>Sim · planning</small>Reacher</figcaption></figure>
+      <figure><img src="static/img/bc_pusht.png" alt="" loading="lazy"><figcaption><small>Sim · imitation</small>PushT</figcaption></figure>
+      <figure><img src="static/img/bc_twocube_sq.png" alt="" loading="lazy"><figcaption><small>Sim · imitation</small>Two-cube stacking</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="num">Citation</div>
+      <div><h2>BibTeX</h2></div></div>
+    <!-- TODO: add the arXiv id once posted -->
+    <div class="indent"><pre>@article{zhou2026slotworld,
+  title   = {SlotWorld: Object-Centric World Models with
+             Slot-Routed Actions on the Hypersphere},
+  author  = {Zhou, Liangguang and Ji, Charles Cheng and Zhou, Tianxing
+             and Pinto, Lerrel and Hansen, Nicklas and Guzey, Irmak},
   journal = {arXiv preprint},
   year    = {2026}
-}</pre>
+}</pre></div>
+  </div>
 </section>
 
 </main>
 
-<footer class="wrap">New York University · Tsinghua University</footer>
+<footer>
+  <div class="wrap"><i>SlotWorld</i><span>New York University · Tsinghua University</span></div>
+</footer>
 
 <script>
-document.querySelectorAll('.tab').forEach(function(b){
+// task switcher
+document.querySelectorAll('.switch button').forEach(function(b){
   b.addEventListener('click',function(){
-    document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});
+    document.querySelectorAll('.switch button').forEach(function(x){x.setAttribute('aria-selected','false')});
     b.setAttribute('aria-selected','true');
     var v=document.getElementById('vid'); v.src='static/video/'+b.dataset.v+'.mp4'; v.play().catch(function(){});
   });
 });
+
+// hero: four slots moving on a hypersphere, with trails and faint graticule
+(function(){
+  var c=document.getElementById('sphere'), x=c.getContext('2d');
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W,H,R,cx,cy,dpr;
+  var cols=['#e8843a','#3a8fd0','#9a5cc4','#9aa6b2'];
+  // each slot follows a slowly precessing great circle
+  var slots=[0,1,2,3].map(function(i){return {ax:[Math.cos(i*1.7),Math.sin(i*1.7)*.6,Math.sin(i*2.3)], ph:i*1.6, sp:.22+.07*i, trail:[]};});
+  function norm(v){var l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];}
+  function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+  function size(){dpr=Math.min(window.devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+    var wide=W>820; R=wide?Math.min(H*.36,W*.22):Math.min(W*.42,H*.26); cx=wide?W*.74:W*.5; cy=wide?H*.5:H*.2;}
+  var stars=[];for(var i=0;i<140;i++)stars.push([Math.random(),Math.random(),Math.random()*1.1+.2,Math.random()]);
+  var rot=0;
+  function proj(p){ // rotate about y, tilt about x
+    var s=Math.sin(rot),co=Math.cos(rot),X=p[0]*co+p[2]*s,Z=-p[0]*s+p[2]*co,Y=p[1];
+    var t=.38,ct=Math.cos(t),st=Math.sin(t),Y2=Y*ct-Z*st,Z2=Y*st+Z*ct;
+    return [cx+X*R,cy-Y2*R,Z2];}
+  function frame(t){
+    x.clearRect(0,0,W,H);
+    stars.forEach(function(s){x.globalAlpha=.25+.35*Math.abs(Math.sin(t*.0004+s[3]*9));x.fillStyle='#cdd6e6';x.beginPath();x.arc(s[0]*W,s[1]*H,s[2]*.6,0,7);x.fill();});
+    x.globalAlpha=1;
+    // glow
+    var g=x.createRadialGradient(cx-R*.3,cy-R*.35,R*.1,cx,cy,R*1.25);g.addColorStop(0,'rgba(120,160,220,.16)');g.addColorStop(1,'rgba(120,160,220,0)');
+    x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.25,0,7);x.fill();
+    // graticule
+    x.lineWidth=.7;
+    for(var la=-60;la<=60;la+=30){x.beginPath();for(var lo=0;lo<=360;lo+=6){var a=la*Math.PI/180,b=lo*Math.PI/180,q=proj([Math.cos(a)*Math.cos(b),Math.sin(a),Math.cos(a)*Math.sin(b)]);
+      x.strokeStyle='rgba(160,185,225,'+(q[2]>0?.22:.07)+')'; lo?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);}x.stroke();}
+    for(var lo2=0;lo2<180;lo2+=30){x.beginPath();for(var la2=0;la2<=360;la2+=6){var a2=la2*Math.PI/180,b2=lo2*Math.PI/180,q2=proj([Math.cos(a2)*Math.cos(b2),Math.sin(a2),Math.cos(a2)*Math.sin(b2)]);
+      x.strokeStyle='rgba(160,185,225,.10)'; la2?x.lineTo(q2[0],q2[1]):x.moveTo(q2[0],q2[1]);}x.stroke();}
+    x.strokeStyle='rgba(170,195,235,.35)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+    // slots
+    slots.forEach(function(s,i){
+      var ax=norm([s.ax[0]+.3*Math.sin(t*.00013+i),s.ax[1],s.ax[2]+.3*Math.cos(t*.00011+i)]);
+      var u=norm(cross(ax,[0.3,1,0.2])),v=cross(ax,u),th=s.ph+t*.001*s.sp;
+      var p=[u[0]*Math.cos(th)+v[0]*Math.sin(th),u[1]*Math.cos(th)+v[1]*Math.sin(th),u[2]*Math.cos(th)+v[2]*Math.sin(th)];
+      s.trail.push(p); if(s.trail.length>90)s.trail.shift();
+      for(var k=1;k<s.trail.length;k++){var a=proj(s.trail[k-1]),b=proj(s.trail[k]);
+        x.strokeStyle=cols[i];x.globalAlpha=(k/s.trail.length)*(b[2]>0?.85:.25);x.lineWidth=1.6*(k/s.trail.length)+.3;
+        x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();}
+      var q=proj(p);x.globalAlpha=q[2]>0?1:.35;
+      x.fillStyle=cols[i];x.beginPath();x.arc(q[0],q[1],q[2]>0?5.2:3.5,0,7);x.fill();
+      if(q[2]>0){x.globalAlpha=.25;x.beginPath();x.arc(q[0],q[1],11,0,7);x.fill();}
+      x.globalAlpha=1;
+    });
+    rot+=still?0:.0016;
+  }
+  function loop(t){frame(t);if(!still)requestAnimationFrame(loop);}
+  size();window.addEventListener('resize',size);
+  if(still){for(var k=0;k<90;k++)frame(k*40);}else requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
