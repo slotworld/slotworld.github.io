@@ -219,7 +219,7 @@ footer i{font:italic 20px var(--serif);color:#dfe5ee}
       <div class="num">Abstract</div>
       <div class="body measure" style="max-width:760px">
         <p>We present SlotWorld, an action-conditioned world model that describes every frame with a handful of object slots and models how they change over time under the robot's actions, predicting hundreds of steps from a single frame. Existing world models are either accurate but too slow to roll out at scale, or fast but unable to stay accurate over long horizons. SlotWorld's compact object-level state makes rollouts up to two orders of magnitude faster than prior world models, fast enough for real-time interaction on consumer hardware.</p>
-        <p>It predicts long rollouts of real bimanual manipulation and real air hockey more accurately than prior latent and object-centric world models. Planning with it succeeds more often than with world models built on pre-trained features, policies trained entirely inside it beat policies trained inside a world model with a frozen latent space, and its slots match pre-trained encoders as a frozen backbone for behavior cloning.</p>
+        <p>It predicts long rollouts of real bimanual manipulation and real air hockey more accurately than prior latent and object-centric world models. Its speed makes reinforcement learning in imagination practical: on a real air-hockey table, a policy trained for 32M steps entirely inside SlotWorld takes under four minutes on one GPU, compared with almost eight hours inside a world model with a frozen latent space, and it wins most decided games against the policy trained there. Its slots can also be used for planning and behavior cloning.</p>
         <div class="triad">
           <div><h3>Accurate</h3><p>Objects keep their shape and move as they do on the real robot.</p></div>
           <div><h3>Stable</h3><p>Slots stay on the sphere, so rollouts hold for hundreds of steps.</p></div>
@@ -293,7 +293,7 @@ footer i{font:italic 20px var(--serif);color:#dfe5ee}
   <div class="wrap">
     <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sC)"></span>03 · Speed</div>
       <div><h2>Two orders of <em>magnitude</em></h2>
-      <p class="lede">Environment steps per second of the air-hockey world models on one RTX&nbsp;5090, each in its fastest measured setting.</p></div></div>
+      <p class="lede">Environment steps per second of the air-hockey world models on one RTX&nbsp;5090, each in its fastest measured setting. This is what turns reinforcement learning in imagination from an overnight job into a coffee break.</p></div></div>
     <div class="indent">
       <div class="stats">
         <div class="stat"><div class="v">201k</div><div class="l">dynamics steps per second, batched (315× IWS)</div></div>
@@ -317,33 +317,51 @@ footer i{font:italic 20px var(--serif);color:#dfe5ee}
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sD)"></span>04 · Control</div>
-      <div><h2>A world to <em>plan, learn</em> and imitate in</h2></div></div>
-    <div class="duo">
+    <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sD)"></span>04 · RL</div>
+      <div><h2>Learn to play in <em>minutes</em>, not hours</h2>
+      <p class="lede">The same PPO recipe on a real air-hockey table, trained in three worlds: SlotWorld, IWS (a world model with a frozen latent space), and a physics simulator of the table. Every pair of policies then plays inside all three.</p></div></div>
+    <div class="indent">
+      <div class="stats">
+        <div class="stat"><div class="v">3.7<small>min</small></div><div class="l">32M PPO steps inside SlotWorld, one RTX 5090</div></div>
+        <div class="stat"><div class="v">7.8<small>h</small></div><div class="l">the same 32M steps inside IWS, on two GPUs</div></div>
+        <div class="stat"><div class="v">92<small>%</small></div><div class="l">of decided games won against the IWS policy</div></div>
+      </div>
+      <div class="tablewrap" style="margin-top:36px">
+        <table>
+          <thead><tr><th>Policies, first vs. second</th><th>Judged in SlotWorld</th><th>Judged in IWS</th><th>Judged in simulator</th></tr></thead>
+          <tbody>
+            <tr class="ours"><td>SlotWorld vs. IWS</td><td>92.0</td><td>66.7</td><td>82.5</td></tr>
+            <tr><td>SlotWorld vs. simulator</td><td>9.1</td><td>11.1</td><td>1.6</td></tr>
+            <tr><td>IWS vs. simulator</td><td>20.0</td><td>9.1</td><td>0.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Win rate of the first policy over decided games (%), at 32M steps. Most games end without a goal at the time limit. The simulator policy observes the true state, which a world-model policy never sees.</p>
+      <figure class="plate" style="padding:0;overflow:hidden;border-radius:6px;margin-top:40px"><img src="static/img/browser_demo.png" alt="Browser demo: a person plays real air hockey against a policy trained inside SlotWorld, rendered at 60 fps with WebGPU."></figure>
+      <figcaption>The policy trained inside SlotWorld, playing a person in the browser version at 60&nbsp;fps.</figcaption>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sD)"></span>05 · Beyond RL</div>
+      <div><h2>Slots for planning <em>and imitation</em></h2></div></div>
+    <div class="indent duo" style="grid-template-columns:1fr 1fr;gap:48px">
       <div class="panel">
-        <figure class="plate" style="padding:0;overflow:hidden;border-radius:6px"><img src="static/img/browser_demo.png" alt="Browser demo: a person plays real air hockey against a policy trained inside SlotWorld, rendered at 60 fps with WebGPU."></figure>
-        <h3 style="margin-top:28px"><span class="k">Reinforcement learning in imagination</span>Learn to play in minutes</h3>
-        <p>A PPO policy trained only inside SlotWorld (32M steps in 3.7&nbsp;min on one RTX&nbsp;5090) wins 92% of the decided games against the same recipe trained inside IWS, and 82.5% when the two are judged in a physics simulator of the table. The browser version runs the world model and the policy at 60&nbsp;fps on your own GPU.</p>
+        <h3><span class="k">Goal-conditioned planning</span>Success with the same planner</h3>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Success (%)</th><th>PushT</th><th>Cube</th><th>Reacher</th></tr></thead>
+          <tbody>
+            <tr><td>LeWM</td><td>67.3</td><td>49.3</td><td>23.3</td></tr>
+            <tr><td>DINO-WM</td><td>65.3</td><td>59.3</td><td>44.7</td></tr>
+            <tr class="ours"><td>SlotWorld</td><td>82.0</td><td>69.3</td><td>61.3</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">CEM for every model, goals 25 actions ahead, 150 cases per task.</p>
       </div>
       <div class="panel">
-        <h3><span class="k">Goal-conditioned planning</span>Plans that reach the goal</h3>
-        <p>The same CEM planner for every model, with goals 25 actions ahead. One SlotWorld search takes under half a second, about 100× less than with DINO-WM.</p>
-        <div class="bars">
-          <h4>PushT</h4>
-          <div class="bar"><span>LeWM</span><div class="track"><div class="fill" style="width:67.3%"></div></div><span>67.3</span></div>
-          <div class="bar"><span>DINO-WM</span><div class="track"><div class="fill" style="width:65.3%"></div></div><span>65.3</span></div>
-          <div class="bar ours"><span>SlotWorld</span><div class="track"><div class="fill" style="width:82%"></div></div><span>82.0</span></div>
-          <h4>Cube</h4>
-          <div class="bar"><span>LeWM</span><div class="track"><div class="fill" style="width:49.3%"></div></div><span>49.3</span></div>
-          <div class="bar"><span>DINO-WM</span><div class="track"><div class="fill" style="width:59.3%"></div></div><span>59.3</span></div>
-          <div class="bar ours"><span>SlotWorld</span><div class="track"><div class="fill" style="width:69.3%"></div></div><span>69.3</span></div>
-          <h4>Reacher</h4>
-          <div class="bar"><span>LeWM</span><div class="track"><div class="fill" style="width:23.3%"></div></div><span>23.3</span></div>
-          <div class="bar"><span>DINO-WM</span><div class="track"><div class="fill" style="width:44.7%"></div></div><span>44.7</span></div>
-          <div class="bar ours"><span>SlotWorld</span><div class="track"><div class="fill" style="width:61.3%"></div></div><span>61.3</span></div>
-        </div>
-        <p class="note">Success rate (%), 150 cases per task.</p>
-        <h3 style="margin-top:40px"><span class="k">Behavior cloning</span>A few slots are enough</h3>
+        <h3><span class="k">Behavior cloning</span>A few slots are enough</h3>
         <p>As a frozen visual backbone for Patch Policy, SlotWorld's few slots per frame match pre-trained encoders that use hundreds of patch tokens, on PushT and two-cube stacking.</p>
       </div>
     </div>
@@ -352,7 +370,7 @@ footer i{font:italic 20px var(--serif);color:#dfe5ee}
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num">05 · Benchmarks</div>
+    <div class="sec-head"><div class="num">06 · Benchmarks</div>
       <div><h2>Real tables, <em>simulated</em> tasks</h2>
       <p class="lede">Five real-robot datasets for prediction (air hockey also for RL), three tasks for planning, two for behavior cloning.</p></div></div>
     <div class="gallery">
