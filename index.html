@@ -159,6 +159,9 @@ td.dim{color:var(--faint)}
 .demo-slot .ph{color:var(--faint);font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase}
 .demo-slot .ph b{display:block;font:400 30px/1.2 var(--serif);letter-spacing:0;text-transform:none;color:var(--muted);margin-bottom:8px}
 .demo-slot iframe,.demo-slot canvas{position:absolute;inset:0;width:100%;height:100%;border:0}
+.demo-slot.live{aspect-ratio:13/10;min-height:600px;border:0;border-radius:10px;background:#0b0c10;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.demo-note{margin-top:12px;font-size:13px;color:var(--faint)}
+.demo-note a{color:var(--muted);text-decoration:underline}
 /* benchmarks */
 .gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px}
 .gallery img{aspect-ratio:1;object-fit:cover;width:100%;border-radius:3px;filter:saturate(.95)}
@@ -237,12 +240,11 @@ footer i{font:italic 20px var(--serif);color:#dfe5ee}
     <div class="sec-head"><div class="num"><span class="dot" style="background:var(--sA)"></span>Play</div>
       <div><h2>Play against a policy <em>trained in imagination</em></h2>
       <p class="lede">The world model and the policy run in your browser on your own GPU. You hold one mallet; the other is a PPO policy trained only inside SlotWorld.</p></div></div>
-    <!-- ===== INTERACTIVE DEMO (Charles) =====
-         Put the demo inside #demo-root (an <iframe src="demo/index.html"> or a <canvas> + script).
-         The box keeps a 16:9 shape; delete the .ph placeholder when the demo is in. -->
-    <div class="demo-slot" id="demo-root">
-      <div class="ph"><b>Interactive demo</b>coming soon</div>
+    <!-- Interactive demo (Charles): the WebGPU game served from Cloudflare Pages, framed here. -->
+    <div class="demo-slot live" id="demo-root">
+      <iframe src="https://slotworld-hockey-dev.pages.dev/" title="SlotWorld air hockey, playable in the browser" loading="lazy" allow="fullscreen; gamepad; cross-origin-isolated" allowfullscreen></iframe>
     </div>
+    <p class="demo-note">Needs a browser with WebGPU (recent Chrome, Edge or Safari). <a href="https://slotworld-hockey-dev.pages.dev/" target="_blank" rel="noopener">Open the demo in its own tab</a> for full screen.</p>
   </div>
 </section>
 
