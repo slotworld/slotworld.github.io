@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- unlisted until release: remove this line to let search engines index the page -->
-<meta name="robots" content="noindex, nofollow">
 <title>SlotWorld</title>
 <meta name="description" content="SlotWorld: an object-centric world model whose state is a handful of slots on the hypersphere. Accurate, stable over hundreds of steps, and fast enough for planning, reinforcement learning and real-time play.">
 <meta property="og:title" content="SlotWorld: A Fast Object-Centric World Model for Robot Learning">
@@ -222,6 +220,7 @@ h2{background:linear-gradient(90deg,var(--ink),var(--ink));-webkit-background-cl
       <!-- TODO: point these at arXiv / code / demo and drop the "soon" class -->
       <a class="pill soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper (soon)</a>
       <a class="pill soon" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code (soon)</a>
+      <a class="pill" href="#video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m10 9 5 3-5 3z"/></svg>Video</a>
       <a class="pill" href="#play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg>Play it in your browser</a>
     </div>
   </div>
@@ -236,16 +235,25 @@ h2{background:linear-gradient(90deg,var(--ink),var(--ink));-webkit-background-cl
     <div class="abstract">
       <div class="num">Abstract</div>
       <div class="body measure" style="max-width:760px">
-        <p>World models let robots plan and learn policies without slow and costly trials on real hardware, but existing ones are either accurate but too slow to roll out at scale, or fast but unable to stay accurate over long horizons. SlotWorld is an action-conditioned world model that describes every frame with a handful of object slots and models how they change under the robot's actions, predicting hundreds of steps from a single frame. Because this state is small, its rollouts are up to two orders of magnitude faster than those of prior world models.</p>
-        <p>SlotWorld predicts long rollouts of real bimanual manipulation and real air hockey more accurately than prior latent and object-centric world models. On a real air-hockey table, a policy trained for 32M steps inside SlotWorld takes under four minutes on one GPU, against almost eight hours inside a world model with a frozen latent space, and it wins most decided games against the policy trained there. The same slots support goal-conditioned planning and serve as a frozen backbone for behavior cloning.</p>
+        <p>World models let robots plan and learn policies without slow and costly trials on real hardware. Existing world models typically learn dynamics on top of a frozen visual representation that was never trained to be predictable, and they are either too slow to generate the millions of steps that policy learning needs or inaccurate over long horizons. We present SlotWorld, a world model that represents every frame with a few object slots and learns them jointly with their action-conditioned dynamics, predicting hundreds of steps from as little as a single frame. Because this object-centric state is small, its rollouts are up to two orders of magnitude faster than those of prior world models, fast enough for real-time interaction on consumer hardware.</p>
+        <p>SlotWorld predicts long rollouts of real bimanual manipulation and air hockey more accurately than prior latent and object-centric world models, and its speed makes reinforcement learning in imagination practical. Specifically, an air-hockey policy trained for only 4M steps inside SlotWorld, which takes 29 seconds on one GPU, wins 18 of 20 games on the real air-hockey table against a policy trained for 32M steps inside Interactive World Simulator (IWS), which takes 15.6 GPU-hours. SlotWorld also supports planning and behavior cloning, a step toward training robots entirely inside learned models of the real world.</p>
         <div class="keynums">
           <div><b data-count="315">315<small>&times;</small></b><span>more dynamics steps per second than IWS</span></div>
-          <div><b data-count="3.7">3.7<small>min</small></b><span>to train an air-hockey policy for 32M steps</span></div>
-          <div><b data-count="20">20<small>s</small></b><span>rallies predicted from ten real frames</span></div>
-          <div><b data-count="60">60<small>fps</small></b><span>in a browser, on your own GPU</span></div>
+          <div><b data-count="29">29<small>s</small></b><span>to train an air-hockey policy for 4M steps on one GPU</span></div>
+          <div><b data-count="18">18<small>/20</small></b><span>real games won against a policy trained in IWS for 15.6 GPU-hours</span></div>
+          <div><b data-count="60">60<small>fps</small></b><span>in the browser of an iPhone&nbsp;15</span></div>
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <div class="sec-head"><div class="num"><span class="dot" style="background:var(--accent)"></span>Video</div>
+      <div><h2>Video overview</h2>
+      <p class="lede">The model, its long-horizon predictions, and the air-hockey policy trained inside it, in two and a half minutes.</p></div></div>
+    <div class="screen"><video src="static/video/overview.mp4" poster="static/img/overview_poster.jpg" controls playsinline preload="metadata"></video></div>
   </div>
 </section>
 
@@ -304,8 +312,8 @@ h2{background:linear-gradient(90deg,var(--ink),var(--ink));-webkit-background-cl
         <div class="side">IWS</div><img src="static/img/ah_iws_0.png" alt="IWS, 0 s" loading="lazy"><img src="static/img/ah_iws_2.png" alt="IWS, 2 s" loading="lazy"><img src="static/img/ah_iws_5.png" alt="IWS, 5 s" loading="lazy"><img src="static/img/ah_iws_10.png" alt="IWS, 10 s" loading="lazy"><img src="static/img/ah_iws_19.9.png" alt="IWS, 20 s" loading="lazy">
       </div>
       <p class="note">SlotWorld stays consistent with the real table for longer: both mallets stay where they really are for the whole rally and the puck is tracked through the first seconds, while the IWS puck drifts away and LPWM places the puck and mallets wrongly from the start. Validation rally, open loop after the first ten frames.</p>
+      <div class="screen" style="margin-top:28px;max-width:860px"><video src="static/video/airhockey_rally.mp4" controls muted playsinline preload="metadata"></video></div>
       </div>
-    </div>
   </div>
 </section>
 
@@ -318,7 +326,7 @@ h2{background:linear-gradient(90deg,var(--ink),var(--ink));-webkit-background-cl
       <div class="stats">
         <div class="stat"><div class="v">201k</div><div class="l">dynamics steps per second, batched (315× IWS)</div></div>
         <div class="stat"><div class="v">22.8k</div><div class="l">decoded frames per second, batched (109× IWS)</div></div>
-        <div class="stat"><div class="v">60<small>fps</small></div><div class="l">in a web browser, on your own GPU</div></div>
+        <div class="stat"><div class="v">60<small>fps</small></div><div class="l">in the browser of an iPhone&nbsp;15 (WebGPU)</div></div>
       </div>
       <div class="tablewrap" style="margin-top:36px">
         <table>
@@ -339,24 +347,25 @@ h2{background:linear-gradient(90deg,var(--ink),var(--ink));-webkit-background-cl
   <div class="wrap">
     <div class="sec-head"><div class="num"><span class="dot" style="background:var(--accent-2)"></span>RL</div>
       <div><h2>Reinforcement learning inside the model</h2>
-      <p class="lede">The same PPO recipe on a real air-hockey table, trained in three worlds: SlotWorld, IWS (a world model with a frozen latent space), and a physics simulator of the table. Every pair of policies then plays inside all three.</p></div></div>
+      <p class="lede">We train a PPO policy inside SlotWorld and another inside IWS on the same recorded rallies, then let the two policies play each other on the real air-hockey table.</p></div></div>
     <div class="indent">
       <div class="stats">
-        <div class="stat"><div class="v">3.7<small>min</small></div><div class="l">32M PPO steps inside SlotWorld, one RTX 5090</div></div>
-        <div class="stat"><div class="v">7.8<small>h</small></div><div class="l">the same 32M steps inside IWS, on two GPUs</div></div>
-        <div class="stat"><div class="v">92<small>%</small></div><div class="l">of decided games won against the IWS policy</div></div>
+        <div class="stat"><div class="v">29<small>s</small></div><div class="l">4M PPO steps inside SlotWorld, one RTX&nbsp;5090</div></div>
+        <div class="stat"><div class="v">15.6<small>h</small></div><div class="l">32M PPO steps inside IWS, 1,900&times; longer</div></div>
+        <div class="stat"><div class="v">18<small>/20</small></div><div class="l">real games the 4M-step SlotWorld policy wins against the 32M-step IWS policy</div></div>
       </div>
       <div class="tablewrap" style="margin-top:36px">
         <table>
-          <thead><tr><th>Policies, first vs. second</th><th>Judged in SlotWorld</th><th>Judged in IWS</th><th>Judged in simulator</th></tr></thead>
+          <thead><tr><th>Steps of the SlotWorld policy</th><th>4M</th><th>8M</th><th>16M</th><th>32M</th></tr></thead>
           <tbody>
-            <tr class="ours"><td>SlotWorld vs. IWS</td><td>92.0</td><td>66.7</td><td>82.5</td></tr>
-            <tr><td>SlotWorld vs. simulator</td><td>9.1</td><td>11.1</td><td>1.6</td></tr>
-            <tr><td>IWS vs. simulator</td><td>20.0</td><td>9.1</td><td>0.0</td></tr>
+            <tr class="ours"><td>Training time, SlotWorld</td><td>29 s</td><td>56 s</td><td>1.9 min</td><td>3.7 min</td></tr>
+            <tr><td>Training time, IWS (same steps)</td><td>2.1 h</td><td>4.2 h</td><td>8.4 h</td><td>15.6 h</td></tr>
+            <tr class="ours"><td>Real games won vs. IWS, same steps</td><td>16</td><td>15</td><td>15</td><td>19</td></tr>
+            <tr class="ours"><td>Real games won vs. IWS, 32M steps</td><td>18</td><td>17</td><td>18</td><td>19</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">Win rate of the first policy over decided games (%), at 32M steps. Most games end without a goal at the time limit. The simulator policy observes the true state, which a world-model policy never sees.</p>
+      <p class="note">Each real match-up is 20 games on the physical table, so 10 is even. Training times are GPU time on RTX&nbsp;5090s.</p>
     </div>
   </div>
 </section>
