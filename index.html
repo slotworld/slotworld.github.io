@@ -165,6 +165,8 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 .c-lab{font:400 14px var(--sans);fill:var(--muted)} .c-lab.c-ours{fill:var(--ink);font-weight:600}
 .c-val{font:400 12.5px var(--mono);fill:var(--muted)} .c-val.c-strong{fill:var(--ink);font-weight:600}
 .c-ratio{font:500 12px var(--mono);fill:var(--accent)}
+.c-big{font:600 30px var(--mono);fill:var(--accent);letter-spacing:-.02em}
+text.c-val.c-inbar{fill:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font:400 12.5px var(--mono);color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:7px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px}
@@ -292,6 +294,7 @@ details.data .tablewrap{margin-top:12px}
       <button role="tab" aria-selected="true" data-v="rope">Rope Routing</button>
       <button role="tab" aria-selected="false" data-v="tpushing">T-Pushing</button>
       <button role="tab" aria-selected="false" data-v="mug">Mug Grasping</button>
+      <button role="tab" aria-selected="false" data-v="sweep">Pile Sweeping</button>
     </div>
     <div class="screen"><video id="vid" src="static/video/rope.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
     <div class="cols"><div>Real</div><div class="ours">SlotWorld</div><div>LPWM</div><div>IWS</div></div>
@@ -311,7 +314,7 @@ details.data .tablewrap{margin-top:12px}
         <div class="stat"><div class="v">60<small>fps</small></div><div class="l">in the browser of an iPhone&nbsp;15 (WebGPU)</div></div>
       </div>
       <div class="chart" id="ch-speed"></div>
-      <div class="legend"><span><i class="b"></i>SlotWorld</span><span><i class="o"></i>IWS</span><span><i class="t"></i>LPWM</span><span><i class="tk"></i>one environment</span><span>bar: peak, batched</span></div>
+      <div class="legend"><span><i class="b"></i>SlotWorld</span><span><i class="o"></i>IWS</span><span><i class="t"></i>LPWM</span><span><i class="tk"></i>SlotWorld, one environment</span><span>bar: peak, batched; linear scale</span></div>
       <details class="data"><summary>Table</summary>
       <div class="tablewrap">
         <table>

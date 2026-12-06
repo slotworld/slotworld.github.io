@@ -13,28 +13,29 @@
   function hm(s){return s<60?Math.round(s)+' s':s<3600?(s/60).toFixed(1)+' min':(s/3600).toFixed(1)+' h';}
   function logx(v,lo,hi,x0,x1){return x0+(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*(x1-x0);}
 
-  /* 1. Speed: log-scale bars (peak) with a tick for one environment */
+  /* 1. Speed: linear bars (peak, batched), so the length difference is the real ratio; tick = one environment */
   function speed(box){
     var W=box.clientWidth, panels=W<640?1:2, gap=40, pw=(W-(panels-1)*gap)/panels;
     var data=[
-      {t:'Dynamics steps / s',k:'dyn',ratio:'315× IWS',rows:[['LPWM','t',28,28],['IWS','o',483,640],['SlotWorld','b',9224,201000]]},
-      {t:'Decoded frames / s',k:'dec',ratio:'109× IWS',rows:[['LPWM','t',24,24],['IWS','o',114,210],['SlotWorld','b',5569,22800]]}];
-    var rowH=46, top=34, H=top+3*rowH+40, svg=el('svg',{width:W,height:H*(panels==1?2:1),role:'img','aria-label':'Throughput of LPWM, IWS and SlotWorld on a log scale'},null);
+      {t:'Dynamics steps / s',ratio:'315×',sub:'vs IWS',hi:2e5,step:5e4,rows:[['LPWM','t',28,28],['IWS','o',483,640],['SlotWorld','b',9224,201000]]},
+      {t:'Decoded frames / s',ratio:'109×',sub:'vs IWS',hi:2.4e4,step:6e3,rows:[['LPWM','t',24,24],['IWS','o',114,210],['SlotWorld','b',5569,22800]]}];
+    var rowH=46, top=34, H=top+3*rowH+40, svg=el('svg',{width:W,height:H*(panels==1?2:1),role:'img','aria-label':'Throughput of LPWM, IWS and SlotWorld on a linear scale'},null);
     data.forEach(function(d,i){
       var ox=panels==1?0:i*(pw+gap), oy=panels==1?i*H:0, g=el('g',{transform:'translate('+ox+','+oy+')'},svg);
-      var x0=78,x1=pw-58,lo=10,hi=1e6;
+      var x0=78,x1=pw-64; function lx(v){return x0+v/d.hi*(x1-x0);}
       txt(g,0,14,d.t,'c-title');
-      [10,100,1e3,1e4,1e5,1e6].forEach(function(v){var x=logx(v,lo,hi,x0,x1);el('line',{x1:x,x2:x,y1:top-6,y2:top+3*rowH,'class':'c-grid'},g);txt(g,x,top+3*rowH+16,{10:'10',100:'100',1e3:'1k',1e4:'10k',1e5:'100k',1e6:'1M'}[v],'c-axis','middle');});
+      for(var v=0;v<=d.hi+1;v+=d.step){var x=lx(v);el('line',{x1:x,x2:x,y1:top-6,y2:top+3*rowH,'class':'c-grid'},g);txt(g,x,top+3*rowH+16,v?(v/1e3)+'k':'0','c-axis','middle');}
       d.rows.forEach(function(r,j){
-        var y=top+j*rowH+12, x=logx(r[3],lo,hi,x0,x1), xt=logx(r[2],lo,hi,x0,x1);
+        var y=top+j*rowH+12, x=Math.max(lx(r[3]),x0+3), xt=lx(r[2]), rad=Math.min(4,(x-x0)/2);
         txt(g,0,y+14,r[0],'c-lab'+(r[1]=='b'?' c-ours':''));
-        var bar=el('path',{d:'M'+x0+','+y+'H'+(x-4)+'a4,4 0 0 1 4,4v12a4,4 0 0 1 -4,4H'+x0+'z','class':'c-'+r[1]},g);
-        if(r[2]!=r[3]) el('line',{x1:xt,x2:xt,y1:y-5,y2:y+25,'class':'c-tick'},g);
-        txt(g,x+8,y+15,fmt(r[3]),'c-val'+(r[1]=='b'?' c-strong':''));
+        el('path',{d:'M'+x0+','+y+'H'+(x-rad)+'a'+rad+','+rad+' 0 0 1 '+rad+','+rad+'v'+(20-2*rad)+'a'+rad+','+rad+' 0 0 1 -'+rad+','+rad+'H'+x0+'z','class':'c-'+r[1]},g);
+        if(r[1]=='b') el('line',{x1:xt,x2:xt,y1:y-5,y2:y+25,'class':'c-tick'},g);
+        var vx=r[1]=='b'?x-8:x+8; txt(g,vx,y+15,fmt(r[3]),'c-val'+(r[1]=='b'?' c-strong c-inbar':''),r[1]=='b'?'end':'start');
         var hit=el('rect',{x:0,y:y-8,width:pw,height:rowH-4,fill:'transparent'},g);
         hover(hit,'<b>'+r[0]+'</b><br>'+d.t+'<br>peak, batched: '+r[3].toLocaleString('en-US')+'<br>one environment: '+r[2].toLocaleString('en-US'));
       });
-      txt(g,pw,14,d.ratio,'c-ratio','end');
+      var by=top+rowH+12+10; txt(g,lx(d.rows[1][3])+64,by+2,d.ratio,'c-big');
+      txt(g,lx(d.rows[1][3])+64,by+18,'faster than IWS','c-ratio');
     });
     box.replaceChildren(svg);
   }
