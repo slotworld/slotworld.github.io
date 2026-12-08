@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --sA:#e8843a; --sB:#3a8fd0; --sC:#9a5cc4; --sD:#8c98a4;
+  --sA:#b48cff; --sB:#ebc65a; --sC:#4fc1f0; --sD:#7c8391;
   --night:#0b0d12;
   --paper:#ffffff; --paper-2:#f2f4f7; --card:#ffffff;
   --ink:#11151c; --muted:#4a5260; --faint:#7c8492; --rule:#e2e5ea;
@@ -86,7 +86,7 @@ figcaption,.cap{font-size:14px;color:var(--muted);line-height:1.6;margin-top:12p
 /* method */
 .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:36px 56px;margin-top:48px}
 .step{border-top:1px solid var(--ink);padding-top:16px}
-.step .k{font:500 13px var(--mono);color:var(--c)}
+.step .k{font:500 13px var(--mono);color:var(--muted)}
 .step h3{font:600 19px/1.3 var(--sans);margin:6px 0 8px}
 .step p{color:var(--muted);font-size:15.5px;margin:0}
 
@@ -148,8 +148,8 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 
 
 /* charts */
-:root{--c-b:#2c5be0;--c-o:#d9742a;--c-t:#2a9d8f}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-b:#5f82f0;--c-o:#d97f3c;--c-t:#20a596}}
+:root{--c-b:#2c5be0;--c-o:#b4566f;--c-t:#6b717c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-b:#7d9bff;--c-o:#d07a92;--c-t:#6b717c}}
 .chart{margin-top:36px}
 .chart svg{display:block;overflow:visible}
 .c-b{fill:var(--c-b)} .c-o{fill:var(--c-o)} .c-t{fill:var(--c-t)}
@@ -452,7 +452,7 @@ document.querySelectorAll('.switch button').forEach(function(b){
   var c=document.getElementById('sphere'), x=c.getContext('2d');
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var W,H,R,cx,cy,dpr;
-  var cols=['#e8843a','#3a8fd0','#9a5cc4','#9aa6b2'];
+  var cols=['#b48cff','#ebc65a','#4fc1f0','#7c8391'];
   // each slot follows a slowly precessing great circle
   var slots=[0,1,2,3].map(function(i){return {ax:[Math.cos(i*1.7),Math.sin(i*1.7)*.6,Math.sin(i*2.3)], ph:i*1.6, sp:.22+.07*i, trail:[]};});
   function norm(v){var l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];}
