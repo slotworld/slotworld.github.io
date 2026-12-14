@@ -148,6 +148,30 @@ details.full .card{margin-top:14px}
   .explain .pane{padding-bottom:14px}
 }
 
+
+/* method: the full diagram, region by region */
+.dia-img{position:relative}
+.dia-img img{width:100%;height:auto}
+.dia-img svg{position:absolute;inset:0;width:100%;height:100%}
+.dia-img .dim{fill:rgba(11,13,18,.74);transition:opacity .3s}
+.dia.all .dim{opacity:0}
+#dia-outline rect{fill:none;stroke:var(--c);stroke-width:2;rx:10;opacity:.9}
+#dia-hit rect{fill:transparent;cursor:pointer}
+.dia-steps{margin-top:30px;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule)}
+.dia-steps button{display:flex;flex-direction:column;justify-content:flex-start;appearance:none;background:none;border:0;border-top:2px solid transparent;margin-top:-1px;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:16px 16px 4px 0;opacity:.45;transition:opacity .25s,border-color .25s}
+.dia-steps button+button{padding-left:16px;border-left:1px solid var(--rule)}
+.dia-steps button:hover{opacity:.8}
+.dia-steps button.on{opacity:1;border-top-color:var(--c)}
+.dia-steps h3{font-size:15.5px;margin-bottom:6px}
+.dia-steps h3 span{font:500 13px var(--mono);color:var(--c);margin-right:8px}
+.dia-steps p{font-size:14px;line-height:1.6;color:var(--text);margin:0}
+@media (max-width:900px){
+  .dia-steps{grid-template-columns:1fr}
+  .dia-steps button+button{padding-left:0;border-left:0}
+  .dia-steps button{padding-bottom:12px}
+  .dia-steps button:not(.on) p{display:none}
+}
+
 /* gallery */
 .group{font:500 13px var(--mono);color:var(--muted);margin:0 0 14px}
 .gallery+.group{margin-top:40px}
@@ -321,33 +345,27 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="method">
   <div class="col rv">
     <h2>How SlotWorld works</h2>
-    <p class="lede">SlotWorld describes each camera frame with a few vectors, one per object, and learns how an action changes them. To imagine the future it never generates pixels: it steps these vectors forward again and again, and a decoder turns them into images only when we want to look. </p>
+    <p class="lede">SlotWorld describes each camera frame with a few vectors, one per object, and learns how an action changes them. To imagine the future it never generates pixels: it steps these vectors forward again and again, and a decoder turns them into images only when we want to look. Click any part of the diagram to see what it does.</p>
   </div>
   <div class="wide rv" style="margin-top:56px">
-    <div class="pipe" id="pipe">
-      <div class="frame"><img src="static/img/airhockey.png" alt="">camera frame</div>
-      <div class="arrow"></div>
-      <button class="node on" data-i="0" style="--c:var(--sA)"><span class="n">1</span><b>Slot Attention</b><small>frame &rarr; 4 slots</small><span class="slotdots"><i style="background:var(--sA)"></i><i style="background:var(--sB)"></i><i style="background:var(--sC)"></i><i style="background:var(--sD)"></i></span></button>
-      <div class="arrow"></div>
-      <div class="filmwrap">
-        <div class="act">action a<sub>t</sub></div>
-        <button class="node" data-i="1" style="--c:var(--sB)"><span class="n">2</span><b>Per-slot FiLM</b><small>action &rarr; each slot</small></button>
+    <figure class="dia" id="dia">
+      <div class="dia-img">
+        <img src="static/img/method_dark.png?v=20261214a" alt="SlotWorld pipeline: Slot Attention encodes each frame into four slots; the action moves them on the unit hypersphere; predicted slots are fed back for the next step, and a decoder renders frames for viewing." width="1563" height="496">
+        <svg viewBox="0 0 1563 496" preserveAspectRatio="none" aria-hidden="true">
+          <defs><mask id="dia-mask"><rect width="1563" height="496" fill="#fff"/><g id="dia-holes"></g></mask></defs>
+          <rect class="dim" width="1563" height="496" mask="url(#dia-mask)"/>
+          <g id="dia-outline"></g>
+          <g id="dia-hit"></g>
+        </svg>
       </div>
-      <div class="arrow"></div>
-      <button class="node" data-i="2" style="--c:var(--sC)"><span class="n">3</span><b>Transformer</b><small>next slots, fed back</small></button>
-      <div class="arrow"></div>
-      <button class="node" data-i="3" style="--c:var(--sD)"><span class="n">4</span><b>Decoder</b><small>pixels, only to look</small></button>
-    </div>
-    <div class="explain" id="explain">
-      <div class="pane on" style="--c:var(--sA)"><h3><span>1</span>Split each frame into objects</h3><p>Slot Attention turns a frame into a few slots (four to six on our tasks). In air hockey the four slots become the two mallets, the puck and the table, without any labels. Every frame is encoded the same way, so slot <i>n</i> stays the same object for the whole video.</p></div>
-      <div class="pane" style="--c:var(--sB)"><h3><span>2</span>Apply the action to each object</h3><p>The action reaches every slot through its own scale and shift (FiLM). The model learns which objects an action moves, such as the robot's mallet, and which it should leave alone, such as the table.</p></div>
-      <div class="pane" style="--c:var(--sC)"><h3><span>3</span>Predict the next slots, then repeat</h3><p>A small transformer predicts the next slots from the last four steps. Its predictions go straight back in as input, so one real frame is enough to imagine hundreds of steps. All slots live on a unit sphere, which keeps the predictions valid inputs and stops long rollouts from drifting.</p></div>
-      <div class="pane" style="--c:var(--sD)"><h3><span>4</span>Learn everything from pixels</h3><p>Two losses train the whole model at once: each frame must be rebuilt from its own slots, and the predicted slots must match the slots of the next real frame. Nothing is pre-trained or frozen. Because the state is only a few vectors, a step is cheap enough to run thousands of tables in parallel on one GPU.</p></div>
-    </div>
-    <details class="full">
-      <summary>Full architecture diagram</summary>
-      <div class="card"><img src="static/img/method_dark.png?v=20261214a" alt="SlotWorld pipeline: Slot Attention encodes each frame into four slots (left mallet, right mallet, puck, table); the dynamics model moves them on the unit hypersphere under the action; predicted slots are fed back for the next step, and a decoder renders frames for viewing." loading="lazy"></div>
-    </details>
+      <div class="dia-steps" id="dia-steps">
+        <button class="on" style="--c:var(--sA)"><h3><span>1</span>Split each frame into objects</h3><p>Slot Attention turns a frame into a few slots (four to six on our tasks). In air hockey the four slots become the two mallets, the puck and the table, without any labels. Every frame is encoded the same way, so slot <i>n</i> stays the same object for the whole video.</p></button>
+        <button style="--c:var(--sB)"><h3><span>2</span>Move the slots with the action</h3><p>The action reaches every slot through its own scale and shift (FiLM), so the model learns which objects an action moves and which it leaves alone. A small transformer predicts the next slots from the last four steps. All slots live on a unit sphere, which keeps every prediction a valid input.</p></button>
+        <button style="--c:var(--sC)"><h3><span>3</span>Feed the prediction back in</h3><p>The predicted slots go straight back in as the newest slots, so one real frame is enough to imagine hundreds of steps without drifting. The state is only a few vectors, so one GPU can run thousands of tables in parallel.</p></button>
+        <button style="--c:#5fc27e"><h3><span>4</span>Decode only to look</h3><p>Imagining the future never needs pixels. A decoder turns slots into frames only when we want to see the rollout, here 1, 30 and 60 steps ahead.</p></button>
+        <button style="--c:#ec7a68"><h3><span>5</span>Train it all from pixels</h3><p>Two losses train the whole model at once: each frame must be rebuilt from its own slots, and the predicted slots must match the slots of the next real frame. Nothing is pre-trained or frozen.</p></button>
+      </div>
+    </figure>
   </div>
 </section>
 
@@ -555,15 +573,31 @@ document.querySelectorAll('.switch button').forEach(function(b){
   });
 });
 
-// method: the four blocks and their notes highlight together; cycles until clicked
+// method: highlight one region of the full diagram at a time; cycles until clicked
 (function(){
-  var nodes=[].slice.call(document.querySelectorAll('#pipe .node')), panes=[].slice.call(document.querySelectorAll('#explain .pane')), cur=0, auto=true, timer;
-  function show(i){cur=i;[nodes,panes].forEach(function(a){a.forEach(function(e,j){e.classList.toggle('on',j===i)})});}
+  var NS='http://www.w3.org/2000/svg', dia=document.getElementById('dia'),
+      holes=document.getElementById('dia-holes'), outline=document.getElementById('dia-outline'), hit=document.getElementById('dia-hit'),
+      btns=[].slice.call(document.querySelectorAll('#dia-steps button')), cur=0, auto=true, timer;
+  // regions in image pixels (x0,y0,x1,y1)
+  var R=[[[18,78,636,434]],
+         [[726,68,986,432]],
+         [[1008,98,1092,446],[636,432,1214,494],[760,344,794,440]],
+         [[1086,46,1563,434]],
+         [[166,0,1070,88]]];
+  function rect(p,r,a){var e=document.createElementNS(NS,'rect');e.setAttribute('x',r[0]);e.setAttribute('y',r[1]);e.setAttribute('width',r[2]-r[0]);e.setAttribute('height',r[3]-r[1]);e.setAttribute('rx',10);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+  function show(i){
+    cur=i; holes.innerHTML=''; outline.innerHTML='';
+    var c=getComputedStyle(btns[i]).getPropertyValue('--c');
+    R[i].forEach(function(r){rect(holes,r,{fill:'#000'}); if(R[i].length==1) rect(outline,r,{style:'--c:'+c});});
+    btns.forEach(function(b,j){b.classList.toggle('on',j===i)});
+  }
   function pick(i){auto=false;clearInterval(timer);show(i);}
-  nodes.forEach(function(n,i){n.addEventListener('click',function(){pick(i)})});
-  panes.forEach(function(p,i){p.addEventListener('click',function(){pick(i)})});
+  btns.forEach(function(b,i){b.addEventListener('click',function(){pick(i)})});
+  // hit areas: later rects sit on top, so smaller regions go last
+  [0,3,1,4,2].forEach(function(i){R[i].forEach(function(r){rect(hit,r,{}).addEventListener('click',function(){pick(i)})})});
+  show(0);
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  new IntersectionObserver(function(es){es.forEach(function(e){clearInterval(timer);if(e.isIntersecting&&auto&&!still)timer=setInterval(function(){show((cur+1)%4)},4000);})},{threshold:.4}).observe(document.getElementById('pipe'));
+  new IntersectionObserver(function(es){es.forEach(function(e){clearInterval(timer);if(e.isIntersecting&&auto&&!still)timer=setInterval(function(){show((cur+1)%5)},4500);})},{threshold:.5}).observe(dia);
 })();
 
 // floating nav: appears after the hero, marks the current section
