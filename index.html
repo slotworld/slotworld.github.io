@@ -65,7 +65,7 @@ sub,sup{line-height:0}
 /* ---------- sections ---------- */
 section{padding:84px 0;position:relative}
 section + section{border-top:1px solid var(--rule)}
-.sec-head{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:baseline;margin-bottom:36px}
+.sec-head{display:grid;grid-template-columns:1fr;gap:24px;align-items:baseline;margin-bottom:36px}
 .num{white-space:nowrap;font:500 13px var(--mono);color:var(--faint)}
 .num .idx{color:var(--accent);margin-right:10px}
 h2{font:600 clamp(28px,3.4vw,38px)/1.15 var(--sans);margin:0;letter-spacing:-.02em}
@@ -77,7 +77,7 @@ figcaption,.cap{font-size:14px;color:var(--muted);line-height:1.6;margin-top:12p
 .cap b,figcaption b{color:var(--ink);font-weight:600}
 
 /* abstract */
-.abstract{display:grid;grid-template-columns:150px 1fr;gap:24px}
+.abstract{display:grid;grid-template-columns:1fr;gap:24px}
 .sec-head>*,.abstract>*,.duo>*{min-width:0}
 .abstract .body p{font:400 17px/1.75 var(--sans);color:var(--ink)}
 
@@ -222,15 +222,14 @@ details.data .tablewrap{margin-top:12px}
       <a class="pill" href="#play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg>Play it in your browser</a>
     </div>
   </div>
-  <div class="fig-tag">slots s<sub>1</sub>&hellip;s<sub>4</sub> on the unit hypersphere</div>
 </header>
 
 <main>
 
 <section>
   <div class="wrap">
+    <div class="sec-head"><div><h2>Abstract</h2></div></div>
     <div class="abstract">
-      <div class="num">Abstract</div>
       <div class="body measure" style="max-width:760px">
         <p>World models let robots plan and learn policies without slow and costly trials on real hardware. Existing world models typically learn dynamics on top of a frozen visual representation that was never trained to be predictable, and they are either too slow to generate the millions of steps that policy learning needs or inaccurate over long horizons. We present SlotWorld, a world model that represents every frame with a few object slots and learns them jointly with their action-conditioned dynamics, predicting hundreds of steps from as little as a single frame. Because this object-centric state is small, its rollouts are up to two orders of magnitude faster than those of prior world models, fast enough for real-time interaction on consumer hardware.</p>
         <p>SlotWorld predicts long rollouts of real bimanual manipulation and air hockey more accurately than prior latent and object-centric world models, and its speed makes reinforcement learning in imagination practical. Specifically, an air-hockey policy trained for only 4M steps inside SlotWorld, which takes 29 seconds on one GPU, wins 18 of 20 games on the real air-hockey table against a policy trained for 32M steps inside Interactive World Simulator (IWS), which takes 15.6 GPU-hours. SlotWorld also supports planning and behavior cloning, a step toward training robots entirely inside learned models of the real world.</p>
@@ -247,8 +246,7 @@ details.data .tablewrap{margin-top:12px}
 
 <section id="video">
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">01</span>Video</div>
-      <div><h2>Video overview</h2>
+    <div class="sec-head"><div><h2>Video overview</h2>
       <p class="lede">The model, its long-horizon predictions, and the air-hockey policy trained inside it, in about two and a half minutes.</p></div></div>
     <div class="screen"><video src="static/video/overview.mp4?v=20261212b" poster="static/img/overview_poster.jpg?v=20261210a" controls playsinline preload="metadata"></video></div>
   </div>
@@ -256,8 +254,7 @@ details.data .tablewrap{margin-top:12px}
 
 <section id="play">
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">02</span>Demo</div>
-      <div><h2>Play against the policy</h2>
+    <div class="sec-head"><div><h2>Play against the policy</h2>
       <p class="lede">The world model and the policy run in your browser on your own GPU. You hold one mallet; the other is a PPO policy trained only inside SlotWorld.</p></div></div>
     <!-- Interactive demo (Charles): the WebGPU game served from Cloudflare Pages, framed here. -->
     <div class="demo-slot live" id="demo-root">
@@ -269,26 +266,24 @@ details.data .tablewrap{margin-top:12px}
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">03</span>Method</div>
-      <div><h2>Method</h2>
+    <div class="sec-head"><div><h2>Method</h2>
       <p class="lede">Each frame is encoded into a few object slots. The dynamics model moves them on a sphere, conditioned on the action, and its predictions are fed back as input.</p></div></div>
     <figure class="plate">
       <img src="static/img/overview.png" alt="SlotWorld pipeline: frames are encoded into object slots by Slot Attention, the dynamics model advances the slots on the unit hypersphere under the action, and a decoder renders predicted frames only for viewing.">
           <figcaption><b>Figure 1.</b> Slot Attention encodes each frame into slots; the dynamics model advances them on the unit hypersphere under the action, and its predictions are fed back as input. The decoder renders frames only for viewing.</figcaption>
     </figure>
     <div class="steps">
-      <div class="step" style="--c:#4f74ff"><div class="k">Perceive</div><h3>Consistent slots</h3><p>Slot Attention encodes every frame independently from the same learned initial slots. The <i>n</i>-th slot then describes the same entity throughout a video, without tracking or labels.</p></div>
-      <div class="step" style="--c:#2bb3e8"><div class="k">Act</div><h3>Slot-routed actions</h3><p>The action reaches each slot through its own FiLM scale and shift. The model learns which entities an action moves and which it leaves alone.</p></div>
-      <div class="step" style="--c:#13b8a6"><div class="k">Predict</div><h3>Steps on the hypersphere</h3><p>Encoded and predicted slots share one unit sphere and the dynamics takes a residual step on it. Its outputs are valid inputs for the next step, and rollouts run for hundreds of steps without drifting.</p></div>
-      <div class="step" style="--c:#8a919c"><div class="k">Learn</div><h3>End to end from pixels</h3><p>Each frame is reconstructed from its own slots, and predicted slots are matched to the encoded slots of the next frame. Nothing is pre-trained or frozen.</p></div>
+      <div class="step" style="--c:#4f74ff"><h3>Consistent slots</h3><p>Slot Attention encodes every frame independently from the same learned initial slots. The <i>n</i>-th slot then describes the same entity throughout a video, without tracking or labels.</p></div>
+      <div class="step" style="--c:#2bb3e8"><h3>Slot-routed actions</h3><p>The action reaches each slot through its own FiLM scale and shift. The model learns which entities an action moves and which it leaves alone.</p></div>
+      <div class="step" style="--c:#13b8a6"><h3>Steps on the hypersphere</h3><p>Encoded and predicted slots share one unit sphere and the dynamics takes a residual step on it. Its outputs are valid inputs for the next step, and rollouts run for hundreds of steps without drifting.</p></div>
+      <div class="step" style="--c:#8a919c"><h3>End to end from pixels</h3><p>Each frame is reconstructed from its own slots, and predicted slots are matched to the encoded slots of the next frame. Nothing is pre-trained or frozen.</p></div>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">04</span>Prediction</div>
-      <div><h2>Long-horizon prediction</h2>
+    <div class="sec-head"><div><h2>Long-horizon prediction</h2>
       <p class="lede">Open-loop rollouts on real bimanual manipulation. Each model sees one real frame and the recorded actions, and predicts everything after that. LPWM and IWS are trained on the same data.</p></div></div>
     <div class="switch" role="tablist" aria-label="Task">
       <button role="tab" aria-selected="true" data-v="rope">Rope Routing</button>
@@ -303,8 +298,7 @@ details.data .tablewrap{margin-top:12px}
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">05</span>Speed</div>
-      <div><h2>Speed</h2>
+    <div class="sec-head"><div><h2>Speed</h2>
       <p class="lede">Environment steps per second of the air-hockey world models on one RTX&nbsp;5090, each in its fastest measured setting.</p></div></div>
     <div class="indent">
       <div class="stats">
@@ -333,8 +327,7 @@ details.data .tablewrap{margin-top:12px}
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">06</span>RL</div>
-      <div><h2>Reinforcement learning inside the model</h2>
+    <div class="sec-head"><div><h2>Reinforcement learning inside the model</h2>
       <p class="lede">We train a PPO policy inside SlotWorld and another inside IWS on the same recorded rallies, then let the two policies play each other on the real air-hockey table.</p></div></div>
     <div class="indent">
       <div class="stats">
@@ -368,11 +361,10 @@ details.data .tablewrap{margin-top:12px}
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">07</span>Planning and BC</div>
-      <div><h2>Planning and behavior cloning</h2></div></div>
+    <div class="sec-head"><div><h2>Planning and behavior cloning</h2></div></div>
     <div class="indent duo" style="grid-template-columns:1fr 1fr;gap:48px">
       <div class="panel">
-        <h3><span class="k">Goal-conditioned planning</span>Success with the same planner</h3>
+        <h3>Goal-conditioned planning</h3>
         <div class="chart" id="ch-plan" style="margin-top:8px"></div>
         <div class="legend"><span><i class="b"></i>SlotWorld</span><span><i class="o"></i>DINO-WM</span><span><i class="t"></i>LeWM</span></div>
         <details class="data"><summary>Table</summary>
@@ -388,7 +380,7 @@ details.data .tablewrap{margin-top:12px}
         <p class="note">CEM for every model, goals 25 actions ahead, 150 cases per task.</p>
       </div>
       <div class="panel">
-        <h3><span class="k">Behavior cloning</span>Four slots instead of 256 tokens</h3>
+        <h3>Behavior cloning</h3>
         <p>Used as a frozen visual backbone for Patch Policy, four SlotWorld slots per frame outperform DINOv2's 256 patch tokens on PushT and BlockPush. On two-cube stacking, where our encoder was trained on single-cube data, the generic encoders are ahead.</p>
       </div>
     </div>
@@ -397,8 +389,7 @@ details.data .tablewrap{margin-top:12px}
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">08</span>Tasks</div>
-      <div><h2>Tasks</h2>
+    <div class="sec-head"><div><h2>Tasks</h2>
       <p class="lede">Five real-robot datasets for prediction (air hockey also for RL), three tasks for planning, two for behavior cloning.</p></div></div>
     <div class="gallery">
       <figure><img src="static/img/tpushing_sq.png" alt="" loading="lazy"><figcaption><small>Real robot, prediction</small>T-Pushing</figcaption></figure>
@@ -417,8 +408,7 @@ details.data .tablewrap{margin-top:12px}
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div class="num"><span class="idx">09</span>Citation</div>
-      <div><h2>BibTeX</h2></div></div>
+    <div class="sec-head"><div><h2>BibTeX</h2></div></div>
     <!-- TODO: add the arXiv id once posted -->
     <div class="indent"><pre>@article{zhou2026slotworld,
   title   = {SlotWorld: A Fast Object-Centric World Model
