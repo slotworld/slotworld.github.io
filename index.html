@@ -101,6 +101,7 @@ figure{margin:0}
 .screen video{width:100%}
 .cols{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;font:500 13px var(--mono);color:var(--faint)}
 .cols .ours{color:var(--accent)}
+.cols div{text-align:center}
 
 /* tabs */
 .switch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;padding:3px;gap:2px;background:var(--card);margin-bottom:16px;flex-wrap:wrap}
@@ -184,6 +185,23 @@ details.full .card{margin-top:14px}
 .refs .rn{font:500 13px var(--mono);color:var(--faint);padding-top:1px}
 .refs i{color:var(--muted)}
 .refs a{color:var(--ink)}
+
+
+/* tasks */
+#tasks .group{display:flex;align-items:center;gap:14px;font:500 13px var(--mono);color:var(--muted);margin:0 0 18px}
+#tasks .group::before,#tasks .group::after{content:"";flex:1;height:1px;background:var(--rule)}
+#tasks .group span{display:inline-flex;align-items:center;gap:9px}
+#tasks .group span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.taskrow{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 16px}
+.taskrow+.group{margin-top:52px!important}
+.taskrow figure{flex:0 0 calc((100% - 64px)/5);margin:0;text-align:center}
+.taskrow video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--card);border:1px solid var(--rule);transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+.taskrow figure:hover video{transform:translateY(-3px);border-color:#3b4356;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.taskrow figcaption{margin-top:11px;font:600 15px/1.3 var(--sans);color:var(--ink)}
+.taskrow figcaption small{display:block;font:400 13px/1.4 var(--sans);color:var(--faint);margin-top:3px}
+.datanote{max-width:var(--col);margin:52px auto 0;padding-top:20px;border-top:1px solid var(--rule);font-size:14px;line-height:1.65;color:var(--muted);text-align:center}
+@media (max-width:860px){.taskrow figure{flex-basis:calc((100% - 16px)/2)}}
+.switch{display:flex;width:fit-content;margin-left:auto;margin-right:auto}
 
 /* gallery */
 .group{font:500 13px var(--mono);color:var(--muted);margin:0 0 14px}
@@ -386,32 +404,32 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   <div class="col rv">
     <h2>Tasks</h2>
     <p class="lede">We test SlotWorld on five real-robot video tasks, four real 3-D tasks recorded with RGB-D cameras, and five simulated tasks. The real videos below are recorded data; the simulated ones are SlotWorld controlling the robot.</p>
-    <p class="note" style="color:var(--muted)">Data: the four bimanual tasks are the real-robot data released with IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, and the air-hockey rallies are ours. The 3-D tasks come from the 3D World Simulator dataset<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. Planning uses PushT<span class="cite">[<a href="#ref-florence2021ibc" title="Implicit Behavioral Cloning">6</a>,<a href="#ref-chi2023diffusionpolicy" title="Diffusion Policy: Visuomotor Policy Learning via Action Diffusion">7</a>]</span>, Cube from OGBench<span class="cite">[<a href="#ref-park2025ogbench" title="OGBench: Benchmarking Offline Goal-Conditioned RL">8</a>]</span> and Reacher, with the datasets released with LeWM<span class="cite">[<a href="#ref-maes2026lewm" title="LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels">9</a>]</span> and the environments of stable-worldmodel<span class="cite">[<a href="#ref-maes2026swm" title="stable-worldmodel: A Platform for Reproducible World Modeling Research and Evaluation">10</a>]</span>. Behavior cloning uses the data and evaluation of Patch Policy<span class="cite">[<a href="#ref-zhou2026patchpolicy" title="Patch Policy: Efficient Embodied Control via Dense Visual Representations">11</a>]</span>.</p>
   </div>
   <div class="wide rv">
-    <h3 class="group">Real robots: prediction</h3>
-    <div class="gallery">
+    <h3 class="group" style="--c:var(--sA)"><span>Real robots: prediction</span></h3>
+    <div class="taskrow">
       <figure><video src="static/video/tasks/tpushing.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>T-Pushing<small>Two arms push a T-shaped block</small></figcaption></figure>
       <figure><video src="static/video/tasks/rope.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Rope Routing<small>Two arms route a rope</small></figcaption></figure>
+      <figure><video src="static/video/tasks/airhockey.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Air hockey<small>Two robot mallets, 60 Hz; also used for RL</small></figcaption></figure>
       <figure><video src="static/video/tasks/mug.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Mug Grasping<small>One arm grasps a mug</small></figcaption></figure>
       <figure><video src="static/video/tasks/sweep.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Pile Sweeping<small>Two arms sweep a pile of balls</small></figcaption></figure>
-      <figure><video src="static/video/tasks/airhockey.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Air hockey<small>Two robot mallets, 60 Hz; also used for RL</small></figcaption></figure>
     </div>
-    <h3 class="group">Real robots in 3-D: RGB-D cameras</h3>
-    <div class="gallery g4">
+    <h3 class="group" style="--c:var(--sC)"><span>Real robots in 3-D: RGB-D cameras</span></h3>
+    <div class="taskrow">
       <figure><video src="static/video/tasks/cloth3d.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Cloth<small>Two arms manipulate a cloth</small></figcaption></figure>
       <figure><video src="static/video/tasks/pusht3d.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>T-Pushing (3-D)<small>Two arms push a T-shaped block</small></figcaption></figure>
       <figure><video src="static/video/tasks/assembly3d.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Assembly<small>Two arms assemble parts</small></figcaption></figure>
       <figure><video src="static/video/tasks/box3d.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Box packing<small>Two arms pack a box</small></figcaption></figure>
     </div>
-    <h3 class="group">Simulation: planning and behavior cloning</h3>
-    <div class="gallery">
+    <h3 class="group" style="--c:var(--sB)"><span>Simulation: planning and behavior cloning</span></h3>
+    <div class="taskrow">
       <figure><video src="static/video/tasks/plan_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Planning with SlotWorld</small></figcaption></figure>
       <figure><video src="static/video/tasks/plan_cube.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Cube<small>Planning with SlotWorld</small></figcaption></figure>
       <figure><video src="static/video/tasks/plan_reacher.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Reacher<small>Planning with SlotWorld</small></figcaption></figure>
       <figure><video src="static/video/tasks/bc_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Behavior cloning on slots</small></figcaption></figure>
       <figure><video src="static/video/tasks/bc_twocube.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Two-cube stacking<small>Behavior cloning on slots</small></figcaption></figure>
     </div>
+    <p class="datanote">Data: the four bimanual tasks are the real-robot data released with IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, and the air-hockey rallies are ours. The 3-D tasks come from the 3D World Simulator dataset<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. Planning uses PushT<span class="cite">[<a href="#ref-florence2021ibc" title="Implicit Behavioral Cloning">6</a>,<a href="#ref-chi2023diffusionpolicy" title="Diffusion Policy: Visuomotor Policy Learning via Action Diffusion">7</a>]</span>, Cube from OGBench<span class="cite">[<a href="#ref-park2025ogbench" title="OGBench: Benchmarking Offline Goal-Conditioned RL">8</a>]</span> and Reacher, with the datasets released with LeWM<span class="cite">[<a href="#ref-maes2026lewm" title="LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels">9</a>]</span> and the environments of stable-worldmodel<span class="cite">[<a href="#ref-maes2026swm" title="stable-worldmodel: A Platform for Reproducible World Modeling Research and Evaluation">10</a>]</span>. Behavior cloning uses the data and evaluation of Patch Policy<span class="cite">[<a href="#ref-zhou2026patchpolicy" title="Patch Policy: Efficient Embodied Control via Dense Visual Representations">11</a>]</span>.</p>
   </div>
 </section>
 
