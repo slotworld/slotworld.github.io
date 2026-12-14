@@ -173,6 +173,18 @@ details.full .card{margin-top:14px}
   .dia:not(.all) .dia-steps button:not(.on) p{display:none}
 }
 
+
+/* citations */
+.cite{font:500 .78em var(--mono);color:var(--muted);white-space:nowrap;margin-left:1px}
+.cite a{color:var(--link)}
+.cite abbr{text-decoration:none;color:var(--link)}
+.refs{list-style:none;padding:0;margin:0;font-size:14.5px;line-height:1.6;color:var(--text)}
+.refs li{display:grid;grid-template-columns:2.6em 1fr;padding:9px 0;border-bottom:1px solid var(--rule);scroll-margin-top:80px}
+.refs li:target{background:rgba(138,162,255,.08)}
+.refs .rn{font:500 13px var(--mono);color:var(--faint);padding-top:1px}
+.refs i{color:var(--muted)}
+.refs a{color:var(--ink)}
+
 /* gallery */
 .group{font:500 13px var(--mono);color:var(--muted);margin:0 0 14px}
 .gallery+.group{margin-top:40px}
@@ -271,7 +283,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 
 <header class="navbar" id="navbar">
   <a class="brand" href="#top" style="text-decoration:none"><i><b style="background:var(--sA)"></b><b style="background:var(--sB)"></b><b style="background:var(--sC)"></b><b style="background:var(--sD)"></b></i>SlotWorld</a>
-  <nav id="navlinks"><a href="#video">Video</a><a href="#method">Method</a><a href="#tasks">Tasks</a><a href="#horizon">Results</a><a href="#3d">3-D</a><a href="#bibtex">BibTeX</a><a class="cta" href="#play">Play it</a></nav>
+  <nav id="navlinks"><a href="#video">Video</a><a href="#method">Method</a><a href="#tasks">Tasks</a><a href="#horizon">Results</a><a href="#3d">3-D</a><a href="#bibtex">BibTeX</a><a href="#references">References</a><a class="cta" href="#play">Play it</a></nav>
 </header>
 
 
@@ -305,7 +317,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   <div class="col rv">
     <h2>Abstract</h2>
     <p>World models let robots plan and learn policies without slow and costly trials on real hardware. Existing world models typically learn dynamics on top of a frozen visual representation that was never trained to be predictable, and they are either too slow to generate the millions of steps that policy learning needs or inaccurate over long horizons. We present SlotWorld, a world model that represents every frame with a few object slots and learns them jointly with their action-conditioned dynamics, predicting hundreds of steps from as little as a single frame. Because this object-centric state is small, its rollouts are up to two orders of magnitude faster than those of prior world models, fast enough for real-time interaction on consumer hardware.</p>
-    <p>SlotWorld predicts long rollouts of real bimanual manipulation and air hockey more accurately than prior latent and object-centric world models, and its speed makes reinforcement learning in imagination practical. Specifically, an air-hockey policy trained for only 4M steps inside SlotWorld, which takes 29 seconds on one GPU, wins 18 of 20 games on the real air-hockey table against a policy trained for 32M steps inside Interactive World Simulator (IWS), which takes 15.6 GPU-hours. SlotWorld also supports planning and behavior cloning, a step toward training robots entirely inside learned models of the real world.</p>
+    <p>SlotWorld predicts long rollouts of real bimanual manipulation and air hockey more accurately than prior latent and object-centric world models, and its speed makes reinforcement learning in imagination practical. Specifically, an air-hockey policy trained for only 4M steps inside SlotWorld, which takes 29 seconds on one GPU, wins 18 of 20 games on the real air-hockey table against a policy trained for 32M steps inside Interactive World Simulator (IWS)<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, which takes 15.6 GPU-hours. SlotWorld also supports planning and behavior cloning, a step toward training robots entirely inside learned models of the real world.</p>
   </div>
   <div class="wide rv mt">
     <div class="nums">
@@ -360,8 +372,8 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
         </svg>
       </div>
       <div class="dia-steps" id="dia-steps">
-        <button style="--c:var(--sA)"><h3><span>1</span>Split each frame into objects</h3><p>Slot Attention turns a frame into a few slots (four to six on our tasks). In air hockey the four slots become the two mallets, the puck and the table, without any labels. Every frame is encoded the same way, so slot <i>n</i> stays the same object for the whole video.</p></button>
-        <button style="--c:var(--sB)"><h3><span>2</span>Move the slots with the action</h3><p>The action reaches every slot through its own scale and shift (FiLM), so the model learns which objects an action moves and which it leaves alone. A small transformer predicts the next slots from the last four steps. All slots live on a unit sphere, which keeps every prediction a valid input.</p></button>
+        <button style="--c:var(--sA)"><h3><span>1</span>Split each frame into objects</h3><p>Slot Attention<span class="cite">[<abbr title="Object-Centric Learning with Slot Attention">2</abbr>]</span> turns a frame into a few slots (four to six on our tasks). In air hockey the four slots become the two mallets, the puck and the table, without any labels. Every frame is encoded the same way, so slot <i>n</i> stays the same object for the whole video.</p></button>
+        <button style="--c:var(--sB)"><h3><span>2</span>Move the slots with the action</h3><p>The action reaches every slot through its own scale and shift (FiLM<span class="cite">[<abbr title="FiLM: Visual Reasoning with a General Conditioning Layer">3</abbr>]</span>), so the model learns which objects an action moves and which it leaves alone. A small transformer<span class="cite">[<abbr title="Attention Is All You Need">4</abbr>]</span> predicts the next slots from the last four steps. All slots live on a unit sphere, which keeps every prediction a valid input.</p></button>
         <button style="--c:var(--sC)"><h3><span>3</span>Feed the prediction back in</h3><p>The predicted slots go straight back in as the newest slots, so one real frame is enough to imagine hundreds of steps without drifting. The state is only a few vectors, so one GPU can run thousands of tables in parallel.</p></button>
         <button style="--c:#5fc27e"><h3><span>4</span>Decode only to look</h3><p>Imagining the future never needs pixels. A decoder turns slots into frames only when we want to see the rollout, here 1, 30 and 60 steps ahead.</p></button>
         <button style="--c:#ec7a68"><h3><span>5</span>Train it all from pixels</h3><p>Two losses train the whole model at once: each frame must be rebuilt from its own slots, and the predicted slots must match the slots of the next real frame. Nothing is pre-trained or frozen.</p></button>
@@ -374,6 +386,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   <div class="col rv">
     <h2>Tasks</h2>
     <p class="lede">We test SlotWorld on five real-robot video tasks, four real 3-D tasks recorded with RGB-D cameras, and five simulated tasks. The real videos below are recorded data; the simulated ones are SlotWorld controlling the robot.</p>
+    <p class="note" style="color:var(--muted)">Data: the four bimanual tasks are the real-robot data released with IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, and the air-hockey rallies are ours. The 3-D tasks come from the 3D World Simulator dataset<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. Planning uses PushT<span class="cite">[<a href="#ref-florence2021ibc" title="Implicit Behavioral Cloning">6</a>,<a href="#ref-chi2023diffusionpolicy" title="Diffusion Policy: Visuomotor Policy Learning via Action Diffusion">7</a>]</span>, Cube from OGBench<span class="cite">[<a href="#ref-park2025ogbench" title="OGBench: Benchmarking Offline Goal-Conditioned RL">8</a>]</span> and Reacher, with the datasets released with LeWM<span class="cite">[<a href="#ref-maes2026lewm" title="LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels">9</a>]</span> and the environments of stable-worldmodel<span class="cite">[<a href="#ref-maes2026swm" title="stable-worldmodel: A Platform for Reproducible World Modeling Research and Evaluation">10</a>]</span>. Behavior cloning uses the data and evaluation of Patch Policy<span class="cite">[<a href="#ref-zhou2026patchpolicy" title="Patch Policy: Efficient Embodied Control via Dense Visual Representations">11</a>]</span>.</p>
   </div>
   <div class="wide rv">
     <h3 class="group">Real robots: prediction</h3>
@@ -405,7 +418,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="horizon">
   <div class="col rv">
     <h2>Hundreds of steps <span class="dim">from one real frame.</span></h2>
-    <p class="lede">Open-loop rollouts on real bimanual manipulation. Each model sees one real frame and the recorded actions, and predicts everything after that. LPWM and IWS are trained on the same data.</p>
+    <p class="lede">Open-loop rollouts on real bimanual manipulation. Each model sees one real frame and the recorded actions, and predicts everything after that. LPWM<span class="cite">[<a href="#ref-daniel2026lpwm" title="Latent Particle World Models: Self-supervised Object-centric Stochastic Dynamics Modeling">12</a>]</span> and IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span> are trained on the same data.</p>
   </div>
   <div class="wide rv">
     <div class="switch" role="tablist" aria-label="Task">
@@ -423,7 +436,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="speed" class="band">
   <div class="col rv">
     <h2>315&times; more steps per second <span class="dim">than IWS.</span></h2>
-    <p class="lede">Environment steps per second of the air-hockey world models on one RTX&nbsp;5090, each in its fastest measured setting.</p>
+    <p class="lede">Environment steps per second of the air-hockey world models (SlotWorld, IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, LPWM<span class="cite">[<a href="#ref-daniel2026lpwm" title="Latent Particle World Models: Self-supervised Object-centric Stochastic Dynamics Modeling">12</a>]</span>) on one RTX&nbsp;5090, each in its fastest measured setting.</p>
   </div>
   <div class="wide rv">
     <div class="nums n3">
@@ -454,7 +467,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="rl">
   <div class="col rv">
     <h2>29 seconds of training. <span class="dim">18 of 20 real games won.</span></h2>
-    <p class="lede">We train a PPO policy inside SlotWorld and another inside IWS on the same recorded rallies, then let the two policies play each other on the real air-hockey table.</p>
+    <p class="lede">We train a PPO<span class="cite">[<a href="#ref-schulman2017ppo" title="Proximal Policy Optimization Algorithms">13</a>]</span> policy inside SlotWorld and another inside IWS on the same recorded rallies, then let the two policies play each other on the real air-hockey table.</p>
   </div>
   <div class="wide rv">
     <div class="nums n3">
@@ -505,13 +518,13 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
           </tbody>
         </table></div>
         </details>
-        <p class="note">CEM for every model, goals 25 actions ahead, 150 cases per task.</p>
+        <p class="note">Against DINO-WM<span class="cite">[<a href="#ref-zhou2024dinowm" title="DINO-WM: World Models on Pre-trained Visual Features enable Zero-shot Planning">14</a>]</span> and LeWM<span class="cite">[<a href="#ref-maes2026lewm" title="LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels">9</a>]</span>. CEM<span class="cite">[<a href="#ref-rubinstein1999cem" title="The Cross-Entropy Method for Combinatorial and Continuous Optimization">15</a>]</span> for every model, goals 25 actions ahead, 150 cases per task.</p>
       </div>
       <div class="card">
         <h3>Behavior cloning</h3>
-        <p>Used as a frozen visual backbone for Patch Policy, four SlotWorld slots per frame outperform DINOv2's 256 patch tokens on PushT and BlockPush. On two-cube stacking, where our encoder was trained on single-cube data, the generic encoders are ahead.</p>
+        <p>Used as a frozen visual backbone for Patch Policy<span class="cite">[<a href="#ref-zhou2026patchpolicy" title="Patch Policy: Efficient Embodied Control via Dense Visual Representations">11</a>]</span>, a few SlotWorld slots per frame (three on PushT, five on BlockPush) outperform the 256 patch tokens of DINOv2<span class="cite">[<a href="#ref-oquab2024dinov2" title="DINOv2: Learning Robust Visual Features without Supervision">16</a>]</span>. On two-cube stacking, where our encoder was trained on single-cube data, the generic encoders are ahead.</p>
         <div class="gallery" style="grid-template-columns:1fr 1fr;margin-top:22px">
-          <figure><video src="static/video/tasks/bc_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Policy on four slots</small></figcaption></figure>
+          <figure><video src="static/video/tasks/bc_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Policy on three slots</small></figcaption></figure>
           <figure><video src="static/video/tasks/bc_twocube.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Two-cube stacking<small>Policy on slots</small></figcaption></figure>
         </div>
       </div>
@@ -522,7 +535,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="3d">
   <div class="col rv">
     <h2>The same model <span class="dim">on 3-D scenes.</span></h2>
-    <p class="lede">With a 3-D encoder in place of the image encoder, SlotWorld runs on scenes from the 3D World Simulator dataset (Wang et al.). From a few real frames it predicts 200 steps of fused RGB-D voxels, and an image head renders them into the recorded cameras.</p>
+    <p class="lede">With a 3-D encoder in place of the image encoder, SlotWorld runs on scenes from the 3D World Simulator dataset of Wang et&nbsp;al.<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. From a few real frames it predicts 200 steps of fused RGB-D voxels, and an image head renders them into the recorded cameras.</p>
   </div>
   <div class="wide rv">
     <figure class="card">
@@ -535,7 +548,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
       <figcaption>Open-loop predictions at steps 50 and 200 (one validation episode each). <i>Observed</i>: the recorded 3-D scene. <i>Ours</i>: the predicted scene drawn by the image head. <i>Slots</i>: the same prediction colored by slot.</figcaption>
     </figure>
     <div class="nums n3" style="margin-top:22px">
-      <div class="num"><b>0.293</b><span>image error (LPIPS, lower is better), mean of four tasks; 3DWS: 0.371. Better on every task</span></div>
+      <div class="num"><b>0.293</b><span>image error (LPIPS<span class="cite">[<a href="#ref-zhang2018lpips" title="The Unreasonable Effectiveness of Deep Features as a Perceptual Metric">17</a>]</span>, lower is better), mean of four tasks; 3DWS<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>: 0.371. Better on every task</span></div>
       <div class="num"><b>~1000&times;</b><span>smaller latent: 4 slots of 256 numbers instead of an 8&times;64&times;32&times;64 grid</span></div>
       <div class="num"><b>~700&times;</b><span>faster dynamics on one RTX 5090 (255k vs. 366 steps per second)</span></div>
     </div>
@@ -555,6 +568,31 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   journal = {arXiv preprint},
   year    = {2026}
 }</pre></div>
+  </div>
+</section>
+
+<section id="references">
+  <div class="col rv">
+    <h2>References</h2>
+    <ol class="refs">
+      <li id="ref-wang2026iws"><span class="rn">[1]</span><span>Yixuan Wang, Rhythm Syed, Fangyu Wu, et al. <a href="https://arxiv.org/abs/2603.08546" target="_blank" rel="noopener">Interactive World Simulator for Robot Policy Training and Evaluation</a>. <i>arXiv preprint arXiv:2603.08546</i>, 2026.</span></li>
+      <li id="ref-locatello2020slot"><span class="rn">[2]</span><span>Francesco Locatello, Dirk Weissenborn, Thomas Unterthiner, et al. Object-Centric Learning with Slot Attention. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2020.</span></li>
+      <li id="ref-perez2018film"><span class="rn">[3]</span><span>Ethan Perez, Florian Strub, Harm de Vries, et al. FiLM: Visual Reasoning with a General Conditioning Layer. <i>AAAI Conference on Artificial Intelligence</i>, 2018.</span></li>
+      <li id="ref-vaswani2017attention"><span class="rn">[4]</span><span>Ashish Vaswani, Noam Shazeer, Niki Parmar, et al. Attention Is All You Need. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2017.</span></li>
+      <li id="ref-wang2026hybrid"><span class="rn">[5]</span><span>Jimmy Wang, Yifan Chou, Kaifeng Zhang, et al. <a href="https://arxiv.org/abs/2611.04492" target="_blank" rel="noopener">Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation</a>. <i>arXiv preprint arXiv:2611.04492</i>, 2026.</span></li>
+      <li id="ref-florence2021ibc"><span class="rn">[6]</span><span>Pete Florence, Corey Lynch, Andy Zeng, et al. Implicit Behavioral Cloning. <i>Conference on Robot Learning (CoRL)</i>, 2021.</span></li>
+      <li id="ref-chi2023diffusionpolicy"><span class="rn">[7]</span><span>Cheng Chi, Siyuan Feng, Yilun Du, et al. Diffusion Policy: Visuomotor Policy Learning via Action Diffusion. <i>Robotics: Science and Systems (RSS)</i>, 2023.</span></li>
+      <li id="ref-park2025ogbench"><span class="rn">[8]</span><span>Seohong Park, Kevin Frans, Benjamin Eysenbach, Sergey Levine. OGBench: Benchmarking Offline Goal-Conditioned RL. <i>International Conference on Learning Representations (ICLR)</i>, 2025.</span></li>
+      <li id="ref-maes2026lewm"><span class="rn">[9]</span><span>Lucas Maes, Quentin Le Lidec, Damien Scieur, et al. <a href="https://arxiv.org/abs/2603.19312" target="_blank" rel="noopener">LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels</a>. <i>arXiv preprint arXiv:2603.19312</i>, 2026.</span></li>
+      <li id="ref-maes2026swm"><span class="rn">[10]</span><span>Lucas Maes, Quentin Le Lidec, Luiz Facury, et al. <a href="https://arxiv.org/abs/2605.21800" target="_blank" rel="noopener">stable-worldmodel: A Platform for Reproducible World Modeling Research and Evaluation</a>. <i>arXiv preprint arXiv:2605.21800</i>, 2026.</span></li>
+      <li id="ref-zhou2026patchpolicy"><span class="rn">[11]</span><span>Gaoyue Zhou, Zichen Jeff Cui, Ada Langford, et al. <a href="https://arxiv.org/abs/2607.18236" target="_blank" rel="noopener">Patch Policy: Efficient Embodied Control via Dense Visual Representations</a>. <i>arXiv preprint arXiv:2607.18236</i>, 2026.</span></li>
+      <li id="ref-daniel2026lpwm"><span class="rn">[12]</span><span>Tal Daniel, Carl Qi, Dan Haramati, et al. Latent Particle World Models: Self-supervised Object-centric Stochastic Dynamics Modeling. <i>International Conference on Learning Representations (ICLR)</i>, 2026.</span></li>
+      <li id="ref-schulman2017ppo"><span class="rn">[13]</span><span>John Schulman, Filip Wolski, Prafulla Dhariwal, et al. <a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener">Proximal Policy Optimization Algorithms</a>. <i>arXiv preprint arXiv:1707.06347</i>, 2017.</span></li>
+      <li id="ref-zhou2024dinowm"><span class="rn">[14]</span><span>Gaoyue Zhou, Hengkai Pan, Yann LeCun, Lerrel Pinto. DINO-WM: World Models on Pre-trained Visual Features enable Zero-shot Planning. <i>International Conference on Machine Learning (ICML)</i>, 2025.</span></li>
+      <li id="ref-rubinstein1999cem"><span class="rn">[15]</span><span>Reuven Rubinstein. The Cross-Entropy Method for Combinatorial and Continuous Optimization. <i>Methodology and Computing in Applied Probability</i>, 1999.</span></li>
+      <li id="ref-oquab2024dinov2"><span class="rn">[16]</span><span>Maxime Oquab, Timothée Darcet, Théo Moutakanni, et al. DINOv2: Learning Robust Visual Features without Supervision. <i>Transactions on Machine Learning Research (TMLR)</i>, 2024.</span></li>
+      <li id="ref-zhang2018lpips"><span class="rn">[17]</span><span>Richard Zhang, Phillip Isola, Alexei A. Efros, et al. The Unreasonable Effectiveness of Deep Features as a Perceptual Metric. <i>IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 2018.</span></li>
+    </ol>
   </div>
 </section>
 
