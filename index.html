@@ -156,11 +156,12 @@ details.full .card{margin-top:14px}
 .dia-img .dim{fill:rgba(11,13,18,.74);transition:opacity .3s}
 .dia.all .dim{opacity:0}
 #dia-outline rect{fill:none;stroke:var(--c);stroke-width:2;rx:10;opacity:.9}
-#dia-hit rect{fill:transparent;cursor:pointer}
+#dia-hit rect{fill:transparent;cursor:help}
 .dia-steps{margin-top:30px;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule)}
 .dia-steps button{display:flex;flex-direction:column;justify-content:flex-start;appearance:none;background:none;border:0;border-top:2px solid transparent;margin-top:-1px;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:16px 16px 4px 0;opacity:.45;transition:opacity .25s,border-color .25s}
 .dia-steps button+button{padding-left:16px;border-left:1px solid var(--rule)}
 .dia-steps button:hover{opacity:.8}
+.dia.all .dia-steps button{opacity:.85}
 .dia-steps button.on{opacity:1;border-top-color:var(--c)}
 .dia-steps h3{font-size:15.5px;margin-bottom:6px}
 .dia-steps h3 span{font:500 13px var(--mono);color:var(--c);margin-right:8px}
@@ -169,7 +170,7 @@ details.full .card{margin-top:14px}
   .dia-steps{grid-template-columns:1fr}
   .dia-steps button+button{padding-left:0;border-left:0}
   .dia-steps button{padding-bottom:12px}
-  .dia-steps button:not(.on) p{display:none}
+  .dia:not(.all) .dia-steps button:not(.on) p{display:none}
 }
 
 /* gallery */
@@ -345,10 +346,10 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="method">
   <div class="col rv">
     <h2>How SlotWorld works</h2>
-    <p class="lede">SlotWorld describes each camera frame with a few vectors, one per object, and learns how an action changes them. To imagine the future it never generates pixels: it steps these vectors forward again and again, and a decoder turns them into images only when we want to look. Click any part of the diagram to see what it does.</p>
+    <p class="lede">SlotWorld describes each camera frame with a few vectors, one per object, and learns how an action changes them. To imagine the future it never generates pixels: it steps these vectors forward again and again, and a decoder turns them into images only when we want to look. Point at any part of the diagram to see what it does.</p>
   </div>
   <div class="wide rv" style="margin-top:56px">
-    <figure class="dia" id="dia">
+    <figure class="dia all" id="dia">
       <div class="dia-img">
         <img src="static/img/method_dark.png?v=20261214a" alt="SlotWorld pipeline: Slot Attention encodes each frame into four slots; the action moves them on the unit hypersphere; predicted slots are fed back for the next step, and a decoder renders frames for viewing." width="1563" height="496">
         <svg viewBox="0 0 1563 496" preserveAspectRatio="none" aria-hidden="true">
@@ -359,7 +360,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
         </svg>
       </div>
       <div class="dia-steps" id="dia-steps">
-        <button class="on" style="--c:var(--sA)"><h3><span>1</span>Split each frame into objects</h3><p>Slot Attention turns a frame into a few slots (four to six on our tasks). In air hockey the four slots become the two mallets, the puck and the table, without any labels. Every frame is encoded the same way, so slot <i>n</i> stays the same object for the whole video.</p></button>
+        <button style="--c:var(--sA)"><h3><span>1</span>Split each frame into objects</h3><p>Slot Attention turns a frame into a few slots (four to six on our tasks). In air hockey the four slots become the two mallets, the puck and the table, without any labels. Every frame is encoded the same way, so slot <i>n</i> stays the same object for the whole video.</p></button>
         <button style="--c:var(--sB)"><h3><span>2</span>Move the slots with the action</h3><p>The action reaches every slot through its own scale and shift (FiLM), so the model learns which objects an action moves and which it leaves alone. A small transformer predicts the next slots from the last four steps. All slots live on a unit sphere, which keeps every prediction a valid input.</p></button>
         <button style="--c:var(--sC)"><h3><span>3</span>Feed the prediction back in</h3><p>The predicted slots go straight back in as the newest slots, so one real frame is enough to imagine hundreds of steps without drifting. The state is only a few vectors, so one GPU can run thousands of tables in parallel.</p></button>
         <button style="--c:#5fc27e"><h3><span>4</span>Decode only to look</h3><p>Imagining the future never needs pixels. A decoder turns slots into frames only when we want to see the rollout, here 1, 30 and 60 steps ahead.</p></button>
@@ -573,11 +574,11 @@ document.querySelectorAll('.switch button').forEach(function(b){
   });
 });
 
-// method: highlight one region of the full diagram at a time; cycles until clicked
+// method: the whole diagram is lit; hovering (or tapping) a part dims the rest and shows its note
 (function(){
-  var NS='http://www.w3.org/2000/svg', dia=document.getElementById('dia'),
+  var NS='http://www.w3.org/2000/svg', dia=document.getElementById('dia'), img=dia.querySelector('.dia-img'),
       holes=document.getElementById('dia-holes'), outline=document.getElementById('dia-outline'), hit=document.getElementById('dia-hit'),
-      btns=[].slice.call(document.querySelectorAll('#dia-steps button')), cur=0, auto=true, timer;
+      btns=[].slice.call(document.querySelectorAll('#dia-steps button'));
   // regions in image pixels (x0,y0,x1,y1)
   var R=[[[18,78,636,434]],
          [[726,68,986,432]],
@@ -586,18 +587,24 @@ document.querySelectorAll('.switch button').forEach(function(b){
          [[166,0,1070,88]]];
   function rect(p,r,a){var e=document.createElementNS(NS,'rect');e.setAttribute('x',r[0]);e.setAttribute('y',r[1]);e.setAttribute('width',r[2]-r[0]);e.setAttribute('height',r[3]-r[1]);e.setAttribute('rx',10);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
   function show(i){
-    cur=i; holes.innerHTML=''; outline.innerHTML='';
+    holes.innerHTML=''; outline.innerHTML='';
+    dia.classList.toggle('all',i<0);
+    btns.forEach(function(b,j){b.classList.toggle('on',j===i)});
+    if(i<0)return;
     var c=getComputedStyle(btns[i]).getPropertyValue('--c');
     R[i].forEach(function(r){rect(holes,r,{fill:'#000'}); if(R[i].length==1) rect(outline,r,{style:'--c:'+c});});
-    btns.forEach(function(b,j){b.classList.toggle('on',j===i)});
   }
-  function pick(i){auto=false;clearInterval(timer);show(i);}
-  btns.forEach(function(b,i){b.addEventListener('click',function(){pick(i)})});
-  // hit areas: later rects sit on top, so smaller regions go last
-  [0,3,1,4,2].forEach(function(i){R[i].forEach(function(r){rect(hit,r,{}).addEventListener('click',function(){pick(i)})})});
-  show(0);
-  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  new IntersectionObserver(function(es){es.forEach(function(e){clearInterval(timer);if(e.isIntersecting&&auto&&!still)timer=setInterval(function(){show((cur+1)%5)},4500);})},{threshold:.5}).observe(dia);
+  // later rects sit on top, so smaller regions go last
+  [0,3,1,4,2].forEach(function(i){R[i].forEach(function(r){var e=rect(hit,r,{});
+    e.addEventListener('mouseenter',function(){show(i)});
+    e.addEventListener('click',function(){show(i)});})});
+  img.addEventListener('mouseleave',function(){show(-1)});
+  btns.forEach(function(b,i){
+    b.addEventListener('mouseenter',function(){show(i)});
+    b.addEventListener('mouseleave',function(){show(-1)});
+    b.addEventListener('click',function(){show(i)});
+  });
+  show(-1);
 })();
 
 // floating nav: appears after the hero, marks the current section
