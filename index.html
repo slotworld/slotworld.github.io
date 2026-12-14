@@ -130,9 +130,13 @@ td.dim{color:var(--faint)}
 .demo-note a{color:var(--muted);text-decoration:underline}
 
 .gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px}
-.gallery img{aspect-ratio:1;object-fit:cover;width:100%;border-radius:2px}
+.gallery img,.gallery video{display:block;aspect-ratio:1;object-fit:cover;width:100%;border-radius:2px;background:var(--paper-2)}
+.gal-h{font:600 15px/1.3 var(--sans);color:var(--muted);margin:0 0 14px}
+.gallery+.gal-h{margin-top:36px}
+.fig{margin:0}.fig img{display:block;width:100%;height:auto}
+.step .n{display:inline-block;width:1.6em;color:var(--accent)}
 .gallery figcaption{margin-top:8px;font-size:14px;color:var(--ink)}
-.gallery figcaption small{display:block;font:400 12px var(--mono);color:var(--faint)}
+.gallery figcaption small{display:block;font-size:13px;line-height:1.4;color:var(--faint);margin-top:2px}
 
 .keynums{display:grid;grid-template-columns:repeat(4,1fr);margin-top:40px;border-top:1px solid var(--ink)}
 .keynums div{padding:20px 16px 0 0}
@@ -145,7 +149,6 @@ pre{background:var(--code);border:1px solid var(--rule);padding:18px 20px;overfl
 footer{background:var(--night);color:#8c97aa;padding:36px 0 44px;font:13px var(--mono)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
-
 
 /* charts */
 :root{--c-b:#2c5be0;--c-o:#b4566f;--c-t:#6b717c}
@@ -264,19 +267,44 @@ details.data .tablewrap{margin-top:12px}
   </div>
 </section>
 
-<section>
+<section id="method">
   <div class="wrap">
     <div class="sec-head"><div><h2>Method</h2>
-      <p class="lede">Each frame is encoded into a few object slots. The dynamics model moves them on a sphere, conditioned on the action, and its predictions are fed back as input.</p></div></div>
-    <figure class="plate">
-      <img src="static/img/overview.png" alt="SlotWorld pipeline: frames are encoded into object slots by Slot Attention, the dynamics model advances the slots on the unit hypersphere under the action, and a decoder renders predicted frames only for viewing.">
-          <figcaption><b>Figure 1.</b> Slot Attention encodes each frame into slots; the dynamics model advances them on the unit hypersphere under the action, and its predictions are fed back as input. The decoder renders frames only for viewing.</figcaption>
+      <p class="lede">SlotWorld describes each camera frame with a few vectors, one per object, and learns how an action changes them. To imagine the future it never generates pixels: it steps these vectors forward again and again, and a decoder turns them into images only when we want to look.</p></div></div>
+    <figure class="fig">
+      <picture>
+        <source srcset="static/img/method_dark.png?v=20261214a" media="(prefers-color-scheme: dark)">
+        <img src="static/img/method_light.png?v=20261214a" alt="SlotWorld pipeline: Slot Attention encodes each frame into four slots (left mallet, right mallet, puck, table); the dynamics model moves them on the unit hypersphere under the action; predicted slots are fed back for the next step, and a decoder renders frames for viewing." loading="lazy">
+      </picture>
     </figure>
     <div class="steps">
-      <div class="step" style="--c:#4f74ff"><h3>Consistent slots</h3><p>Slot Attention encodes every frame independently from the same learned initial slots. The <i>n</i>-th slot then describes the same entity throughout a video, without tracking or labels.</p></div>
-      <div class="step" style="--c:#2bb3e8"><h3>Slot-routed actions</h3><p>The action reaches each slot through its own FiLM scale and shift. The model learns which entities an action moves and which it leaves alone.</p></div>
-      <div class="step" style="--c:#13b8a6"><h3>Steps on the hypersphere</h3><p>Encoded and predicted slots share one unit sphere and the dynamics takes a residual step on it. Its outputs are valid inputs for the next step, and rollouts run for hundreds of steps without drifting.</p></div>
-      <div class="step" style="--c:#8a919c"><h3>End to end from pixels</h3><p>Each frame is reconstructed from its own slots, and predicted slots are matched to the encoded slots of the next frame. Nothing is pre-trained or frozen.</p></div>
+      <div class="step" style="--c:#4f74ff"><h3><span class="n">1</span>Split each frame into objects</h3><p>Slot Attention turns a frame into a few slots (four to six on our tasks). In air hockey the four slots become the two mallets, the puck and the table, without any labels. Every frame is encoded the same way, so slot <i>n</i> stays the same object for the whole video.</p></div>
+      <div class="step" style="--c:#2bb3e8"><h3><span class="n">2</span>Apply the action to each object</h3><p>The action reaches every slot through its own scale and shift (FiLM). The model learns which objects an action moves, such as the robot's mallet, and which it should leave alone, such as the table.</p></div>
+      <div class="step" style="--c:#13b8a6"><h3><span class="n">3</span>Predict the next slots, then repeat</h3><p>A small transformer predicts the next slots from the last four steps. Its predictions go straight back in as input, so one real frame is enough to imagine hundreds of steps. All slots live on a unit sphere, which keeps the predictions valid inputs and stops long rollouts from drifting.</p></div>
+      <div class="step" style="--c:#8a919c"><h3><span class="n">4</span>Learn everything from pixels</h3><p>Two losses train the whole model at once: each frame must be rebuilt from its own slots, and the predicted slots must match the slots of the next real frame. Nothing is pre-trained or frozen. Because the state is only a few vectors, a step is cheap enough to run thousands of tables in parallel on one GPU.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tasks">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>Tasks</h2>
+      <p class="lede">We test SlotWorld on five real-robot tasks and five simulated ones. The real videos below are recorded data; the simulated ones are SlotWorld controlling the robot.</p></div></div>
+    <h3 class="gal-h">Real robots: prediction</h3>
+    <div class="gallery">
+      <figure><video src="static/video/tasks/tpushing.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>T-Pushing<small>Two arms push a T-shaped block</small></figcaption></figure>
+      <figure><video src="static/video/tasks/rope.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Rope Routing<small>Two arms route a rope</small></figcaption></figure>
+      <figure><video src="static/video/tasks/mug.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Mug Grasping<small>One arm grasps a mug</small></figcaption></figure>
+      <figure><video src="static/video/tasks/sweep.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Pile Sweeping<small>Two arms sweep a pile of balls</small></figcaption></figure>
+      <figure><video src="static/video/tasks/airhockey.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Air hockey<small>Two robot mallets, 60 Hz; also used for RL</small></figcaption></figure>
+    </div>
+    <h3 class="gal-h">Simulation: planning and behavior cloning</h3>
+    <div class="gallery">
+      <figure><video src="static/video/tasks/plan_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Planning with SlotWorld</small></figcaption></figure>
+      <figure><video src="static/video/tasks/plan_cube.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Cube<small>Planning with SlotWorld</small></figcaption></figure>
+      <figure><video src="static/video/tasks/plan_reacher.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Reacher<small>Planning with SlotWorld</small></figcaption></figure>
+      <figure><video src="static/video/tasks/bc_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Behavior cloning on slots</small></figcaption></figure>
+      <figure><video src="static/video/tasks/bc_twocube.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Two-cube stacking<small>Behavior cloning on slots</small></figcaption></figure>
     </div>
   </div>
 </section>
@@ -383,25 +411,6 @@ details.data .tablewrap{margin-top:12px}
         <h3>Behavior cloning</h3>
         <p>Used as a frozen visual backbone for Patch Policy, four SlotWorld slots per frame outperform DINOv2's 256 patch tokens on PushT and BlockPush. On two-cube stacking, where our encoder was trained on single-cube data, the generic encoders are ahead.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="sec-head"><div><h2>Tasks</h2>
-      <p class="lede">Five real-robot datasets for prediction (air hockey also for RL), three tasks for planning, two for behavior cloning.</p></div></div>
-    <div class="gallery">
-      <figure><img src="static/img/tpushing_sq.png" alt="" loading="lazy"><figcaption><small>Real robot, prediction</small>T-Pushing</figcaption></figure>
-      <figure><img src="static/img/rope_sq.png" alt="" loading="lazy"><figcaption><small>Real robot, prediction</small>Rope Routing</figcaption></figure>
-      <figure><img src="static/img/mug_sq.png" alt="" loading="lazy"><figcaption><small>Real robot, prediction</small>Mug Grasping</figcaption></figure>
-      <figure><img src="static/img/sweep_sq.png" alt="" loading="lazy"><figcaption><small>Real robot, prediction</small>Pile Sweeping</figcaption></figure>
-      <figure><img src="static/img/table_photo_sq.png" alt="" loading="lazy"><figcaption><small>Real robot, prediction and RL</small>Air hockey</figcaption></figure>
-      <figure><img src="static/img/sim_pusht.png" alt="" loading="lazy"><figcaption><small>Simulation, planning</small>PushT</figcaption></figure>
-      <figure><img src="static/img/sim_cube.png" alt="" loading="lazy"><figcaption><small>Simulation, planning</small>Cube</figcaption></figure>
-      <figure><img src="static/img/sim_reacher.png" alt="" loading="lazy"><figcaption><small>Simulation, planning</small>Reacher</figcaption></figure>
-      <figure><img src="static/img/bc_pusht.png" alt="" loading="lazy"><figcaption><small>Simulation, behavior cloning</small>PushT</figcaption></figure>
-      <figure><img src="static/img/bc_twocube_sq.png" alt="" loading="lazy"><figcaption><small>Simulation, behavior cloning</small>Two-cube stacking</figcaption></figure>
     </div>
   </div>
 </section>
