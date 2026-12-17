@@ -22,7 +22,7 @@
     var rowH=46, top=34, H=top+3*rowH+40, svg=el('svg',{width:W,height:H*(panels==1?2:1),role:'img','aria-label':'Throughput of LPWM, IWS and SlotWorld on a linear scale'},null);
     data.forEach(function(d,i){
       var ox=panels==1?0:i*(pw+gap), oy=panels==1?i*H:0, g=el('g',{transform:'translate('+ox+','+oy+')'},svg);
-      var x0=78,x1=pw-64; function lx(v){return x0+v/d.hi*(x1-x0);}
+      var x0=78,x1=pw-(panels==1?30:64); function lx(v){return x0+v/d.hi*(x1-x0);}
       txt(g,0,14,d.t,'c-title');
       for(var v=0;v<=d.hi+1;v+=d.step){var x=lx(v);el('line',{x1:x,x2:x,y1:top-6,y2:top+3*rowH,'class':'c-grid'},g);txt(g,x,top+3*rowH+16,v?(v/1e3)+'k':'0','c-axis','middle');}
       d.rows.forEach(function(r,j){
@@ -34,8 +34,9 @@
         var hit=el('rect',{x:0,y:y-8,width:pw,height:rowH-4,fill:'transparent'},g);
         hover(hit,'<b>'+r[0]+'</b><br>'+d.t+'<br>peak, batched: '+r[3].toLocaleString('en-US')+'<br>one environment: '+r[2].toLocaleString('en-US'));
       });
-      var by=top+rowH+12+10; txt(g,lx(d.rows[1][3])+64,by+2,d.ratio,'c-big');
-      txt(g,lx(d.rows[1][3])+64,by+18,'faster than IWS','c-ratio');
+      /* ratio label: right-aligned in the empty space above the SlotWorld bar, on a card-coloured patch so grid lines don't run through it */
+      var rx=x1, by=top+rowH+22, bg=el('rect',{x:rx-128,y:by-30,width:136,height:54,'class':'c-mask'},g);
+      txt(g,rx,by+2,d.ratio,'c-big','end'); txt(g,rx,by+18,'faster than IWS','c-ratio','end');
     });
     box.replaceChildren(svg);
   }
