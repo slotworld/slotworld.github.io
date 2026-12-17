@@ -309,6 +309,14 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   .r3wrap{overflow-x:auto}.r3{min-width:640px}
   .cols{font-size:11px}
 }
+.r3hint{display:none;margin:8px 0 0;font:12px var(--mono);color:var(--faint);text-align:right}
+@media (max-width:600px){
+  h2 .dim{display:block}                         /* two-part titles: the grey half on its own line */
+  .demo-slot{aspect-ratio:auto;height:650px}     /* the game stacks vertically on a phone: score, table, buttons */
+  .r3wrap{scroll-snap-type:x proximity}.r3wrap .r3>*{scroll-snap-align:start}
+  .r3hint{display:block}
+}
+.num span span{display:inline;margin:0;font-size:inherit}
 </style>
 </head>
 <body>
@@ -577,6 +585,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
         <span class="rh">T-Pushing</span><img src="static/img/3d/pusht_obs50.jpg" alt="T-Pushing, Observed, step 50" loading="lazy"><img src="static/img/3d/pusht_ours50.jpg" alt="T-Pushing, Ours, step 50" loading="lazy"><img src="static/img/3d/pusht_slots50.jpg" alt="T-Pushing, Slots, step 50" loading="lazy"><img src="static/img/3d/pusht_obs200.jpg" alt="T-Pushing, Observed, step 200" loading="lazy"><img src="static/img/3d/pusht_ours200.jpg" alt="T-Pushing, Ours, step 200" loading="lazy"><img src="static/img/3d/pusht_slots200.jpg" alt="T-Pushing, Slots, step 200" loading="lazy">
         <span class="rh">Assembly</span><img src="static/img/3d/assembly_obs50.jpg" alt="Assembly, Observed, step 50" loading="lazy"><img src="static/img/3d/assembly_ours50.jpg" alt="Assembly, Ours, step 50" loading="lazy"><img src="static/img/3d/assembly_slots50.jpg" alt="Assembly, Slots, step 50" loading="lazy"><img src="static/img/3d/assembly_obs200.jpg" alt="Assembly, Observed, step 200" loading="lazy"><img src="static/img/3d/assembly_ours200.jpg" alt="Assembly, Ours, step 200" loading="lazy"><img src="static/img/3d/assembly_slots200.jpg" alt="Assembly, Slots, step 200" loading="lazy">
       </div></div>
+      <p class="r3hint">swipe for step 200 &rarr;</p>
       <figcaption>Open-loop predictions at steps 50 and 200 (one validation episode each). <i>Observed</i>: the recorded 3-D scene. <i>Ours</i>: the predicted scene drawn by the image head. <i>Slots</i>: the same prediction colored by slot.</figcaption>
     </figure>
     <div class="nums n3" style="margin-top:22px">
@@ -758,6 +767,6 @@ document.getElementById('copy').addEventListener('click',function(){
 
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="c-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--card)"/><rect width="2.2" height="5" style="fill:var(--c-b)"/></pattern></defs></svg>
-<script src="static/charts.js"></script>
+<script src="static/charts.js?v=20261217a"></script>
 </body>
 </html>

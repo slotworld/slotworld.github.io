@@ -43,12 +43,12 @@
   /* 2. RL training time: dumbbell on a log time axis */
   function rltime(box){
     var W=box.clientWidth, rows=[['4M',29,7560],['8M',56,15120],['16M',114,30240],['32M',222,56160]];
-    var x0=84,x1=W-28,lo=10,hi=1e5,top=12,rowH=44,H=top+rows.length*rowH+34;
+    var narrow=W<480, x0=narrow?44:84,x1=W-(narrow?22:28),lo=10,hi=1e5,top=12,rowH=44,H=top+rows.length*rowH+34;
     var svg=el('svg',{width:W,height:H,role:'img','aria-label':'PPO training time inside SlotWorld and inside IWS'},null);
-    [[10,'10 s'],[60,'1 min'],[600,'10 min'],[3600,'1 h'],[36000,'10 h']].forEach(function(t){var x=logx(t[0],lo,hi,x0,x1);el('line',{x1:x,x2:x,y1:top-4,y2:top+rows.length*rowH,'class':'c-grid'},svg);txt(svg,x,top+rows.length*rowH+18,t[1],'c-axis','middle');});
+    (narrow?[[10,'10 s'],[60,'1 min'],[3600,'1 h'],[36000,'10 h']]:[[10,'10 s'],[60,'1 min'],[600,'10 min'],[3600,'1 h'],[36000,'10 h']]).forEach(function(t){var x=logx(t[0],lo,hi,x0,x1);el('line',{x1:x,x2:x,y1:top-4,y2:top+rows.length*rowH,'class':'c-grid'},svg);txt(svg,x,top+rows.length*rowH+18,t[1],'c-axis','middle');});
     rows.forEach(function(r,j){
       var y=top+j*rowH+rowH/2, a=logx(r[1],lo,hi,x0,x1), b=logx(r[2],lo,hi,x0,x1);
-      txt(svg,0,y+5,r[0]+' steps','c-lab');
+      txt(svg,0,y+5,narrow?r[0]:r[0]+' steps','c-lab');   /* phone: "4M" (the title already says PPO steps) */
       el('line',{x1:a,x2:b,y1:y,y2:y,'class':'c-link'},svg);
       el('circle',{cx:a,cy:y,r:6,'class':'c-b c-dot'},svg); el('circle',{cx:b,cy:y,r:6,'class':'c-o c-dot'},svg);
       txt(svg,a,y-11,hm(r[1]),'c-val c-strong','middle'); txt(svg,b,y-11,hm(r[2]),'c-val','middle');
