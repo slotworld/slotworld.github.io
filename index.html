@@ -279,6 +279,15 @@ td.dim{color:var(--faint)}
 
 .demo-slot{position:relative;overflow:hidden;aspect-ratio:13/10;min-height:560px;border:1px solid var(--rule);border-radius:6px;background:#0b0c10}
 .demo-slot iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.demo-start{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:#0b0c10;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font:inherit}
+.demo-start img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;transition:opacity .2s}
+.demo-start:hover img,.demo-start:focus-visible img{opacity:.5}
+.demo-play{position:relative;display:flex;align-items:center;gap:10px;padding:14px 26px 14px 20px;border-radius:999px;background:#fff;color:#111;font-weight:600;font-size:17px}
+.demo-play svg{width:22px;height:22px;fill:currentColor}
+.demo-sub{position:relative;font-size:13px;color:rgba(255,255,255,.8)}
+.demo-stop{float:right;margin:-4px 0 6px 12px;padding:6px 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink,inherit);font:inherit;font-size:13px;cursor:pointer}
+.demo-start[hidden],.demo-stop[hidden]{display:none}
+.demo-stop:hover{border-color:currentColor}
 .demo-note{margin-top:12px;font-size:14px;color:var(--faint)}
 .demo-note a{color:var(--muted);text-decoration:underline}
 
@@ -389,9 +398,13 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   <div class="wide rv">
     <!-- Interactive demo (Charles): the WebGPU game served from Cloudflare Pages, framed here. -->
     <div class="demo-slot" id="demo-root">
-      <iframe src="https://slotworld-hockey-dev.pages.dev/" title="SlotWorld air hockey, playable in the browser" loading="lazy" allow="fullscreen; gamepad; cross-origin-isolated" allowfullscreen></iframe>
+      <button class="demo-start" id="demo-start" type="button" aria-label="Start the air-hockey demo">
+        <img src="static/img/airhockey.png" alt="" loading="lazy">
+        <span class="demo-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Start the demo</span>
+        <span class="demo-sub">Loads the world model on your GPU</span>
+      </button>
     </div>
-    <p class="demo-note">Needs a browser with WebGPU (recent Chrome, Edge or Safari). <a href="https://slotworld-hockey-dev.pages.dev/" target="_blank" rel="noopener">Open the demo in its own tab</a> for full screen.</p>
+    <p class="demo-note"><button class="demo-stop" id="demo-stop" type="button" hidden>&#9632; Stop the demo</button>Needs a browser with WebGPU (recent Chrome, Edge or Safari). <a href="https://slotworld-hockey-dev.pages.dev/" target="_blank" rel="noopener">Open the demo in its own tab</a> for full screen.</p>
   </div>
 </section>
 
@@ -644,6 +657,22 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   <div class="wide"><i>SlotWorld</i><span>New York University and Tsinghua University</span></div>
 </footer>
 
+<script>
+// demo: nothing loads until the visitor presses Start; Stop removes the frame so the GPU work ends
+(function(){
+  var root=document.getElementById('demo-root'),start=document.getElementById('demo-start'),stop=document.getElementById('demo-stop'),f=null;
+  start.addEventListener('click',function(){
+    f=document.createElement('iframe');
+    f.src='https://slotworld-hockey-dev.pages.dev/';f.title='SlotWorld air hockey, playable in the browser';
+    f.allow='fullscreen; gamepad; cross-origin-isolated';f.allowFullscreen=true;
+    root.appendChild(f);start.hidden=true;stop.hidden=false;
+  });
+  stop.addEventListener('click',function(){
+    if(f){f.src='about:blank';f.remove();f=null}
+    stop.hidden=true;start.hidden=false;start.focus();
+  });
+})();
+</script>
 <script>
 // long-horizon task switch
 document.querySelectorAll('.switch button').forEach(function(b){
