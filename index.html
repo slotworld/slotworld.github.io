@@ -84,6 +84,11 @@ h2 .dim{color:var(--faint)}
 h3{font:600 20px/1.3 var(--sans);color:var(--ink);margin:0 0 10px}
 p{margin:0 0 18px}
 figure{margin:0}
+.clipwrap{position:relative;display:block;cursor:pointer}
+.clipwrap video{display:block}
+.clip-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.25);padding:0}
+.clip-play svg{width:20px;height:20px;margin-left:3px;fill:currentColor}
+.clipwrap.playing .clip-play{display:none}
 .cap,figcaption{font-size:14.5px;line-height:1.6;color:var(--muted);margin-top:14px}
 .note{font-size:14px;color:var(--faint);margin-top:16px}
 .mt{margin-top:52px}
@@ -386,7 +391,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
     <p class="lede">The model, its long-horizon predictions, and the air-hockey policy trained inside it, in under three minutes.</p>
   </div>
   <div class="wide rv">
-    <div class="screen"><video src="static/video/overview.mp4?v=20261216a" poster="static/img/overview_poster.jpg?v=20261210a" controls playsinline preload="metadata"></video></div>
+    <div class="screen"><video src="static/video/overview.mp4?v=20261218a" poster="static/img/overview_poster.jpg?v=20261218a" controls playsinline preload="metadata"></video></div>
   </div>
 </section>
 
@@ -444,26 +449,26 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   <div class="wide rv">
     <h3 class="group" style="--c:var(--sA)"><span>2-D scenes</span></h3>
     <div class="taskrow">
-      <figure><video src="static/video/tasks/tpushing.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>T-Pushing<small>Two arms push a T-shaped block</small></figcaption></figure>
-      <figure><video src="static/video/tasks/rope.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Rope Routing<small>Two arms route a rope</small></figcaption></figure>
-      <figure><video src="static/video/tasks/airhockey.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Air hockey<small>Two robot mallets, 60 Hz; also used for RL</small></figcaption></figure>
-      <figure><video src="static/video/tasks/mug.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Mug Grasping<small>One arm grasps a mug</small></figcaption></figure>
-      <figure><video src="static/video/tasks/sweep.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Pile Sweeping<small>Two arms sweep a pile of balls</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/tpushing.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>T-Pushing<small>Two arms push a T-shaped block</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/rope.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Rope Routing<small>Two arms route a rope</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/airhockey.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Air hockey<small>Two robot mallets, 60 Hz; also used for RL</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/mug.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Mug Grasping<small>One arm grasps a mug</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/sweep.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Pile Sweeping<small>Two arms sweep a pile of balls</small></figcaption></figure>
     </div>
     <h3 class="group" style="--c:var(--sC)"><span>3-D scenes</span></h3>
     <div class="taskrow">
-      <figure><video src="static/video/tasks/cloth3d.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Cloth<small>Two arms manipulate a cloth</small></figcaption></figure>
-      <figure><video src="static/video/tasks/pusht3d.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>T-Pushing (3-D)<small>Two arms push a T-shaped block</small></figcaption></figure>
-      <figure><video src="static/video/tasks/assembly3d.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Assembly<small>Two arms assemble parts</small></figcaption></figure>
-      <figure><video src="static/video/tasks/box3d.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Box packing<small>Two arms pack a box</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/cloth3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Cloth<small>Two arms manipulate a cloth</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/pusht3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>T-Pushing (3-D)<small>Two arms push a T-shaped block</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/assembly3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Assembly<small>Two arms assemble parts</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/box3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Box packing<small>Two arms pack a box</small></figcaption></figure>
     </div>
     <h3 class="group" style="--c:var(--sB)"><span>Simulation: planning and behavior cloning</span></h3>
     <div class="taskrow">
-      <figure><video src="static/video/tasks/plan_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Planning with SlotWorld</small></figcaption></figure>
-      <figure><video src="static/video/tasks/plan_cube.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Cube<small>Planning with SlotWorld</small></figcaption></figure>
-      <figure><video src="static/video/tasks/plan_reacher.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Reacher<small>Planning with SlotWorld</small></figcaption></figure>
-      <figure><video src="static/video/tasks/bc_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Behavior cloning on slots</small></figcaption></figure>
-      <figure><video src="static/video/tasks/bc_twocube.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Two-cube stacking<small>Behavior cloning on slots</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/plan_pusht.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Planning with SlotWorld</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/plan_cube.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Cube<small>Planning with SlotWorld</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/plan_reacher.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Reacher<small>Planning with SlotWorld</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/bc_pusht.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Behavior cloning on slots</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/bc_twocube.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Two-cube stacking<small>Behavior cloning on slots</small></figcaption></figure>
     </div>
     <p class="datanote">Data: the four bimanual tasks are the real-robot data released with IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, and the air-hockey rallies are ours. The 3-D tasks come from the 3D World Simulator dataset<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. Planning uses PushT<span class="cite">[<a href="#ref-florence2021ibc" title="Implicit Behavioral Cloning">6</a>,<a href="#ref-chi2023diffusionpolicy" title="Diffusion Policy: Visuomotor Policy Learning via Action Diffusion">7</a>]</span>, Cube from OGBench<span class="cite">[<a href="#ref-park2025ogbench" title="OGBench: Benchmarking Offline Goal-Conditioned RL">8</a>]</span> and Reacher, with the datasets released with LeWM<span class="cite">[<a href="#ref-maes2026lewm" title="LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels">9</a>]</span> and the environments of stable-worldmodel<span class="cite">[<a href="#ref-maes2026swm" title="stable-worldmodel: A Platform for Reproducible World Modeling Research and Evaluation">10</a>]</span>. Behavior cloning uses the data and evaluation of Patch Policy<span class="cite">[<a href="#ref-zhou2026patchpolicy" title="Patch Policy: Efficient Embodied Control via Dense Visual Representations">11</a>]</span>.</p>
   </div>
@@ -481,7 +486,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
       <button role="tab" aria-selected="false" data-v="mug">Mug Grasping</button>
     </div>
     <div class="screen">
-      <video id="vid" src="static/video/rope.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <video id="vid" class="clip" src="static/video/rope.mp4#t=0.1" muted loop playsinline preload="metadata"></video>
     </div>
     <div class="cols"><div>Real</div><div class="ours">SlotWorld</div><div>LPWM</div><div>IWS</div></div>
   </div>
@@ -578,8 +583,8 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
         <h3>Behavior cloning</h3>
         <p>Used as a frozen visual backbone for Patch Policy<span class="cite">[<a href="#ref-zhou2026patchpolicy" title="Patch Policy: Efficient Embodied Control via Dense Visual Representations">11</a>]</span>, a few SlotWorld slots per frame (three on PushT, five on BlockPush) outperform the 256 patch tokens of DINOv2<span class="cite">[<a href="#ref-oquab2024dinov2" title="DINOv2: Learning Robust Visual Features without Supervision">16</a>]</span>. On two-cube stacking, where our encoder was trained on single-cube data, the generic encoders are ahead.</p>
         <div class="gallery" style="grid-template-columns:1fr 1fr;margin-top:22px">
-          <figure><video src="static/video/tasks/bc_pusht.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Policy on three slots</small></figcaption></figure>
-          <figure><video src="static/video/tasks/bc_twocube.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption>Two-cube stacking<small>Policy on slots</small></figcaption></figure>
+          <figure><video class="clip" src="static/video/tasks/bc_pusht.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Policy on three slots</small></figcaption></figure>
+          <figure><video class="clip" src="static/video/tasks/bc_twocube.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Two-cube stacking<small>Policy on slots</small></figcaption></figure>
         </div>
       </div>
     </div>
@@ -674,12 +679,23 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 })();
 </script>
 <script>
+// clips play only when clicked (Irmak: nothing should start on its own); click again to pause
+document.querySelectorAll('video.clip').forEach(function(v){
+  var w=document.createElement('span'); w.className='clipwrap'; v.parentNode.insertBefore(w,v); w.appendChild(v);
+  var b=document.createElement('button'); b.type='button'; b.className='clip-play'; b.setAttribute('aria-label','Play video');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; w.appendChild(b);
+  w.addEventListener('click',function(){ if(v.paused){v.play().catch(function(){});} else {v.pause();} });
+  v.addEventListener('play',function(){w.classList.add('playing')});
+  v.addEventListener('pause',function(){w.classList.remove('playing')});
+});
+</script>
+<script>
 // long-horizon task switch
 document.querySelectorAll('.switch button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.switch button').forEach(function(x){x.setAttribute('aria-selected','false')});
     b.setAttribute('aria-selected','true');
-    var v=document.getElementById('vid'); v.src='static/video/'+b.dataset.v+'.mp4'; v.play().catch(function(){});
+    var v=document.getElementById('vid'); v.src='static/video/'+b.dataset.v+'.mp4#t=0.1'; v.parentNode.classList.remove('playing');
   });
 });
 
