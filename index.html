@@ -338,7 +338,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 
 <header class="navbar" id="navbar">
   <a class="brand" href="#top" style="text-decoration:none"><i><b style="background:var(--sA)"></b><b style="background:var(--sB)"></b><b style="background:var(--sC)"></b><b style="background:var(--sD)"></b></i>SlotWorld</a>
-  <nav id="navlinks"><a href="#video">Video</a><a href="#method">Method</a><a href="#tasks">Tasks</a><a href="#horizon">Results</a><a href="#3d">3-D</a><a href="#bibtex">BibTeX</a><a href="#references">References</a><a class="cta" href="#play">Play it</a></nav>
+  <nav id="navlinks"><a href="#video">Video</a><a href="#method">Method</a><a href="#tasks">Tasks</a><a href="#horizon">Results</a><a href="#3d">3D</a><a href="#bibtex">BibTeX</a><a href="#references">References</a><a class="cta" href="#play">Play it</a></nav>
 </header>
 
 
@@ -372,13 +372,13 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   <div class="col rv">
     <h2>Abstract</h2>
     <p>World models let robots plan and learn policies without slow and costly trials on real hardware. Existing world models typically learn dynamics on top of a frozen visual representation that was never trained to be predictable, and they are either too slow to generate the millions of steps that policy learning needs or inaccurate over long horizons. We present SlotWorld, a world model that represents every frame with a few object slots and learns them jointly with their action-conditioned dynamics, predicting hundreds of steps from as little as a single frame. Because this object-centric state is small, its rollouts are up to two orders of magnitude faster than those of prior world models, fast enough for real-time interaction on consumer hardware.</p>
-    <p>SlotWorld predicts long rollouts of real bimanual manipulation and air hockey more accurately than prior latent and object-centric world models, and its speed makes reinforcement learning in imagination practical. Specifically, an air-hockey policy trained for only 4M steps inside SlotWorld, which takes 29 seconds on one GPU, wins 18 of 20 games on the real air-hockey table against a policy trained for 32M steps inside Interactive World Simulator (IWS)<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, which takes 15.6 GPU-hours. SlotWorld also supports planning and behavior cloning, a step toward training robots entirely inside learned models of the real world.</p>
+    <p>SlotWorld predicts long rollouts of real bimanual manipulation and air hockey more accurately than prior latent and object-centric world models, and its speed makes reinforcement learning in imagination practical. Specifically, an air hockey policy trained for only 4M steps inside SlotWorld, which takes 29 seconds on one GPU, wins 18 of 20 games on the real air hockey table against a policy trained for 32M steps inside Interactive World Simulator (IWS)<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, which takes 15.6 GPU hours. SlotWorld also supports planning and behavior cloning, a step toward training robots entirely inside learned models of the real world.</p>
   </div>
   <div class="wide rv mt">
     <div class="nums">
       <div class="num"><b>315<small>&times;</small></b><span>more dynamics steps per second than IWS</span></div>
-      <div class="num"><b>29<small>s</small></b><span>to train an air-hockey policy for 4M steps on one GPU</span></div>
-      <div class="num"><b>18<small>/20</small></b><span>real games won against a policy trained in IWS for 15.6 GPU-hours</span></div>
+      <div class="num"><b>29<small>s</small></b><span>to train an air hockey policy for 4M steps on one GPU</span></div>
+      <div class="num"><b>18<small>/20</small></b><span>real games won against a policy trained in IWS for 15.6 GPU hours</span></div>
       <div class="num"><b>60<small>fps</small></b><span>in the browser of an iPhone&nbsp;15</span></div>
     </div>
   </div>
@@ -388,7 +388,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="video" class="band">
   <div class="col rv">
     <h2>Video overview</h2>
-    <p class="lede">The model, its long-horizon predictions, and the air-hockey policy trained inside it, in under three minutes.</p>
+    <p class="lede">The model, its long-horizon predictions, and the air hockey policy trained inside it, in under three minutes.</p>
   </div>
   <div class="wide rv">
     <div class="screen"><video src="static/video/overview.mp4?v=20261218c" poster="static/img/overview_poster.jpg?v=20261218c" controls playsinline preload="metadata"></video></div>
@@ -403,7 +403,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   <div class="wide rv">
     <!-- Interactive demo (Charles): the WebGPU game served from Cloudflare Pages, framed here. -->
     <div class="demo-slot" id="demo-root">
-      <button class="demo-start" id="demo-start" type="button" aria-label="Start the air-hockey demo">
+      <button class="demo-start" id="demo-start" type="button" aria-label="Start the air hockey demo">
         <img src="static/img/airhockey.png" alt="" loading="lazy">
         <span class="demo-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Start the demo</span>
         <span class="demo-sub">Loads the world model on your GPU</span>
@@ -435,7 +435,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
         <button style="--c:var(--sB)"><h3><span>2</span>Move the slots with the action</h3><p>The action reaches every slot through its own scale and shift (FiLM<span class="cite">[<abbr title="FiLM: Visual Reasoning with a General Conditioning Layer">3</abbr>]</span>), so the model learns which objects an action moves and which it leaves alone. A small transformer<span class="cite">[<abbr title="Attention Is All You Need">4</abbr>]</span> predicts the next slots from the last four steps. All slots live on a unit sphere, which keeps every prediction a valid input.</p></button>
         <button style="--c:var(--sC)"><h3><span>3</span>Feed the prediction back in</h3><p>The predicted slots go straight back in as the newest slots, so one real frame is enough to imagine hundreds of steps without drifting. The state is only a few vectors, so one GPU can run thousands of tables in parallel.</p></button>
         <button style="--c:#5fc27e"><h3><span>4</span>Decode only to look</h3><p>Imagining the future never needs pixels. A decoder turns slots into frames only when we want to see the rollout, here 1, 30 and 60 steps ahead.</p></button>
-        <button style="--c:#ec7a68"><h3><span>5</span>Train it all from pixels</h3><p>Two losses train the whole model at once: each frame must be rebuilt from its own slots, and the predicted slots must match the slots of the next real frame. Nothing is pre-trained or frozen.</p></button>
+        <button style="--c:#ec7a68"><h3><span>5</span>Train it all from pixels</h3><p>Two losses train the whole model at once: each frame must be rebuilt from its own slots, and the predicted slots must match the slots of the next real frame. Nothing is pretrained or frozen.</p></button>
       </div>
     </figure>
   </div>
@@ -444,10 +444,10 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="tasks" class="band">
   <div class="col rv">
     <h2>Tasks</h2>
-    <p class="lede">We test SlotWorld on five real-robot video tasks, four real 3-D tasks recorded with RGB-D cameras, and five simulated tasks. The real videos below are recorded data; the simulated ones are SlotWorld controlling the robot.</p>
+    <p class="lede">We test SlotWorld on five real robot video tasks, four real 3D tasks recorded with RGB-D cameras, and five simulated tasks. The real videos below are recorded data; the simulated ones are SlotWorld controlling the robot.</p>
   </div>
   <div class="wide rv">
-    <h3 class="group" style="--c:var(--sA)"><span>2-D scenes</span></h3>
+    <h3 class="group" style="--c:var(--sA)"><span>2D scenes</span></h3>
     <div class="taskrow">
       <figure><video class="clip" src="static/video/tasks/tpushing.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>T-Pushing<small>Two arms push a T-shaped block</small></figcaption></figure>
       <figure><video class="clip" src="static/video/tasks/rope.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Rope Routing<small>Two arms route a rope</small></figcaption></figure>
@@ -455,10 +455,10 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
       <figure><video class="clip" src="static/video/tasks/mug.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Mug Grasping<small>One arm grasps a mug</small></figcaption></figure>
       <figure><video class="clip" src="static/video/tasks/sweep.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Pile Sweeping<small>Two arms sweep a pile of balls</small></figcaption></figure>
     </div>
-    <h3 class="group" style="--c:var(--sC)"><span>3-D scenes</span></h3>
+    <h3 class="group" style="--c:var(--sC)"><span>3D scenes</span></h3>
     <div class="taskrow">
       <figure><video class="clip" src="static/video/tasks/cloth3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Cloth<small>Two arms manipulate a cloth</small></figcaption></figure>
-      <figure><video class="clip" src="static/video/tasks/pusht3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>T-Pushing (3-D)<small>Two arms push a T-shaped block</small></figcaption></figure>
+      <figure><video class="clip" src="static/video/tasks/pusht3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>T-Pushing (3D)<small>Two arms push a T-shaped block</small></figcaption></figure>
       <figure><video class="clip" src="static/video/tasks/assembly3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Assembly<small>Two arms assemble parts</small></figcaption></figure>
       <figure><video class="clip" src="static/video/tasks/box3d.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Box packing<small>Two arms pack a box</small></figcaption></figure>
     </div>
@@ -470,7 +470,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
       <figure><video class="clip" src="static/video/tasks/bc_pusht.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>PushT<small>Behavior cloning on slots</small></figcaption></figure>
       <figure><video class="clip" src="static/video/tasks/bc_twocube.mp4#t=0.1" muted loop playsinline preload="metadata"></video><figcaption>Two-cube stacking<small>Behavior cloning on slots</small></figcaption></figure>
     </div>
-    <p class="datanote">Data: the four bimanual tasks are the real-robot data released with IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, and the air-hockey rallies are ours. The 3-D tasks come from the 3D World Simulator dataset<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. Planning uses PushT<span class="cite">[<a href="#ref-florence2021ibc" title="Implicit Behavioral Cloning">6</a>,<a href="#ref-chi2023diffusionpolicy" title="Diffusion Policy: Visuomotor Policy Learning via Action Diffusion">7</a>]</span>, Cube from OGBench<span class="cite">[<a href="#ref-park2025ogbench" title="OGBench: Benchmarking Offline Goal-Conditioned RL">8</a>]</span> and Reacher, with the datasets released with LeWM<span class="cite">[<a href="#ref-maes2026lewm" title="LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels">9</a>]</span> and the environments of stable-worldmodel<span class="cite">[<a href="#ref-maes2026swm" title="stable-worldmodel: A Platform for Reproducible World Modeling Research and Evaluation">10</a>]</span>. Behavior cloning uses the data and evaluation of Patch Policy<span class="cite">[<a href="#ref-zhou2026patchpolicy" title="Patch Policy: Efficient Embodied Control via Dense Visual Representations">11</a>]</span>.</p>
+    <p class="datanote">Data: the four bimanual tasks are the real robot data released with IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, and the air hockey rallies are ours. The 3D tasks come from the 3D World Simulator dataset<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. Planning uses PushT<span class="cite">[<a href="#ref-florence2021ibc" title="Implicit Behavioral Cloning">6</a>,<a href="#ref-chi2023diffusionpolicy" title="Diffusion Policy: Visuomotor Policy Learning via Action Diffusion">7</a>]</span>, Cube from OGBench<span class="cite">[<a href="#ref-park2025ogbench" title="OGBench: Benchmarking Offline Goal-Conditioned RL">8</a>]</span> and Reacher, with the datasets released with LeWM<span class="cite">[<a href="#ref-maes2026lewm" title="LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels">9</a>]</span> and the environments of stable-worldmodel<span class="cite">[<a href="#ref-maes2026swm" title="stable-worldmodel: A Platform for Reproducible World Modeling Research and Evaluation">10</a>]</span>. Behavior cloning uses the data and evaluation of Patch Policy<span class="cite">[<a href="#ref-zhou2026patchpolicy" title="Patch Policy: Efficient Embodied Control via Dense Visual Representations">11</a>]</span>.</p>
   </div>
 </section>
 
@@ -495,7 +495,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="speed" class="band">
   <div class="col rv">
     <h2>315&times; more steps per second <span class="dim">than IWS</span></h2>
-    <p class="lede">Environment steps per second of the air-hockey world models (SlotWorld, IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, LPWM<span class="cite">[<a href="#ref-daniel2026lpwm" title="Latent Particle World Models: Self-supervised Object-centric Stochastic Dynamics Modeling">12</a>]</span>) on one RTX&nbsp;5090, each in its fastest measured setting.</p>
+    <p class="lede">Environment steps per second of the air hockey world models (SlotWorld, IWS<span class="cite">[<a href="#ref-wang2026iws" title="Interactive World Simulator for Robot Policy Training and Evaluation">1</a>]</span>, LPWM<span class="cite">[<a href="#ref-daniel2026lpwm" title="Latent Particle World Models: Self-supervised Object-centric Stochastic Dynamics Modeling">12</a>]</span>) on one RTX&nbsp;5090, each in its fastest measured setting.</p>
   </div>
   <div class="wide rv">
     <div class="nums n3">
@@ -526,7 +526,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <section id="rl">
   <div class="col rv">
     <h2>29 seconds of training, <span class="dim">18 of 20 real games won</span></h2>
-    <p class="lede">We train a PPO<span class="cite">[<a href="#ref-schulman2017ppo" title="Proximal Policy Optimization Algorithms">13</a>]</span> policy inside SlotWorld and another inside IWS on the same recorded rallies, then let the two policies play each other on the real air-hockey table.</p>
+    <p class="lede">We train a PPO<span class="cite">[<a href="#ref-schulman2017ppo" title="Proximal Policy Optimization Algorithms">13</a>]</span> policy inside SlotWorld and another inside IWS on the same recorded rallies, then let the two policies play each other on the real air hockey table.</p>
   </div>
   <div class="wide rv">
     <div class="match">
@@ -553,7 +553,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
       </table>
     </div>
     </details>
-    <p class="note">Each real match-up is 20 games on the physical table, so 10 is even. Training times are GPU time on RTX&nbsp;5090s.</p>
+    <p class="note">Each real matchup is 20 games on the physical table, so 10 is even. Training times are GPU time on RTX&nbsp;5090s.</p>
   </div>
 </section>
 
@@ -593,8 +593,8 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 
 <section id="3d">
   <div class="col rv">
-    <h2>The same model <span class="dim">on 3-D scenes</span></h2>
-    <p class="lede">With a 3-D encoder in place of the image encoder, SlotWorld runs on scenes from the 3D World Simulator dataset of Wang et&nbsp;al.<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. From a few real frames it predicts 200 steps of fused RGB-D voxels, and an image head renders them into the recorded cameras.</p>
+    <h2>The same model <span class="dim">on 3D scenes</span></h2>
+    <p class="lede">With a 3D encoder in place of the image encoder, SlotWorld runs on scenes from the 3D World Simulator dataset of Wang et&nbsp;al.<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. From a few real frames it predicts 200 steps of fused RGB-D voxels, and an image head renders them into the recorded cameras.</p>
   </div>
   <div class="wide rv">
     <figure class="card">
@@ -605,7 +605,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
         <span class="rh">Assembly</span><img src="static/img/3d/assembly_obs50.jpg" alt="Assembly, Observed, step 50" loading="lazy"><img src="static/img/3d/assembly_ours50.jpg" alt="Assembly, Ours, step 50" loading="lazy"><img src="static/img/3d/assembly_slots50.jpg" alt="Assembly, Slots, step 50" loading="lazy"><img src="static/img/3d/assembly_obs200.jpg" alt="Assembly, Observed, step 200" loading="lazy"><img src="static/img/3d/assembly_ours200.jpg" alt="Assembly, Ours, step 200" loading="lazy"><img src="static/img/3d/assembly_slots200.jpg" alt="Assembly, Slots, step 200" loading="lazy">
       </div></div>
       <p class="r3hint">swipe for step 200 &rarr;</p>
-      <figcaption>Open-loop predictions at steps 50 and 200 (one validation episode each). <i>Observed</i>: the recorded 3-D scene. <i>Ours</i>: the predicted scene drawn by the image head. <i>Slots</i>: the same prediction colored by slot.</figcaption>
+      <figcaption>Open-loop predictions at steps 50 and 200 (one validation episode each). <i>Observed</i>: the recorded 3D scene. <i>Ours</i>: the predicted scene drawn by the image head. <i>Slots</i>: the same prediction colored by slot.</figcaption>
     </figure>
     <div class="nums n3" style="margin-top:22px">
       <div class="num"><b>0.293</b><span>image error (LPIPS<span class="cite">[<a href="#ref-zhang2018lpips" title="The Unreasonable Effectiveness of Deep Features as a Perceptual Metric">17</a>]</span>, lower is better), mean of four tasks; 3DWS<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>: 0.371. Better on every task</span></div>
