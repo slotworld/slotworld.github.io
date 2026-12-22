@@ -745,12 +745,14 @@ document.querySelectorAll('.switch button').forEach(function(b){
 
 // floating nav: appears after the hero, marks the current section
 (function(){
-  var bar=document.getElementById('navbar'), links=[].slice.call(document.querySelectorAll('#navlinks a:not(.cta)')),
+  var bar=document.getElementById('navbar'), links=[].slice.call(document.querySelectorAll('#navlinks a')),
       secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
   function onScroll(){
     bar.classList.toggle('show',scrollY>innerHeight*.6);
-    var on=-1; secs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<innerHeight*.4)on=i;});
-    links.forEach(function(a,i){a.classList.toggle('on',i===on)});
+    // the current section is the last one whose top has passed, whatever the order of the links
+    // (Play it sits last in the bar but second on the page)
+    var on=-1, best=-Infinity; secs.forEach(function(s,i){if(!s)return; var t=s.getBoundingClientRect().top; if(t<innerHeight*.4&&t>best){best=t;on=i;}});
+    links.forEach(function(a,i){a.classList.toggle('on',i===on&&!a.classList.contains('cta'))});
   }
   addEventListener('scroll',onScroll,{passive:true}); onScroll();
 })();
