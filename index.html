@@ -584,7 +584,24 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 </section>
 
 
-<section id="planning">
+<section id="realtime">
+  <div class="col rv">
+    <h2>Planning in real time, <span class="dim">with no policy at all</span></h2>
+    <p class="lede">SlotWorld is fast enough to replace the learned policy with search. At every decision it runs CEM<span class="cite">[<a href="#ref-rubinstein1999cem" title="The Cross-Entropy Method for Combinatorial and Continuous Optimization">15</a>]</span> in its own latents: 64 action sequences of 40 frames (0.67&nbsp;s), refined over 2 rounds, toward latents recorded as the puck enters the opponent's goal.</p>
+  </div>
+  <div class="wide rv">
+    <div class="screen"><video class="gif" src="static/video/realtime_planning.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div>
+    <div class="nums n3" style="margin-top:22px">
+      <div class="num"><b>44<small>ms</small></b><span>per decision in SlotWorld, inside the 67&nbsp;ms control step</span></div>
+      <div class="num"><b>8.8<small>s</small></b><span>for the same search in IWS, so it cannot plan in real time at this horizon</span></div>
+      <div class="num"><b>15<small>/20</small></b><span>real games won by the planner against the IWS policy trained for 32M steps</span></div>
+    </div>
+    <p class="note">Against the SlotWorld policy trained for 32M steps the planner wins 4 of 20 real games.</p>
+  </div>
+</section>
+
+
+<section id="planning" class="band">
   <div class="col rv">
     <h2>A better state <span class="dim">for planning and behavior cloning</span></h2>
   </div>
@@ -619,7 +636,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 </section>
 
 
-<section id="3d" class="band">
+<section id="3d">
   <div class="col rv">
     <h2>The same model <span class="dim">on 3D scenes</span></h2>
     <p class="lede">With a 3D encoder in place of the image encoder, SlotWorld runs on scenes from the 3D World Simulator dataset of Wang et&nbsp;al.<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>. From a few real frames it predicts 200 steps of fused RGB-D voxels, and an image head renders them into the recorded cameras.</p>
@@ -643,7 +660,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 </section>
 
 
-<section id="bibtex">
+<section id="bibtex" class="band">
   <div class="col rv">
     <h2>BibTeX</h2>
     <div class="bib"><button class="copy" id="copy">Copy</button><pre id="bibtext">@misc{zhou2026slotworld,
@@ -661,7 +678,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 </section>
 
 
-<section id="references" class="band">
+<section id="references">
   <div class="col rv">
     <h2>References</h2>
     <ol class="refs">
