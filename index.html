@@ -80,7 +80,7 @@ sub,sup{line-height:0}
 section{padding:108px 0;position:relative;scroll-margin-top:70px}
 section.band{background:var(--band);border-top:1px solid #151922;border-bottom:1px solid #151922}
 h2{font:600 clamp(30px,4vw,46px)/1.1 var(--sans);letter-spacing:-.03em;margin:0 0 20px;color:var(--ink)}
-h2 .dim{color:var(--faint)}
+h2 .dim{color:inherit}
 /* titles are centred and may run past the text column on both sides into the wide width; wrapped lines are balanced (no lone last word) */
 .col>h2{--ext:min(0px,calc((var(--col) - min(var(--wide),100vw))/2));margin-left:var(--ext);margin-right:var(--ext);text-align:center;text-wrap:balance}
 h3{font:600 20px/1.3 var(--sans);color:var(--ink);margin:0 0 10px}
@@ -122,6 +122,7 @@ figure{margin:0}
 .screen video{width:100%}
 .vspair{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:38px}
 .vspair figure{margin:0}
+.vspair.top{margin:0 0 64px}
 .vspair video{display:block}
 .vspair figcaption{margin-top:11px;font:600 15px/1.3 var(--sans);color:var(--ink)}
 .vspair figcaption small{display:block;font:400 13px/1.45 var(--sans);color:var(--faint);margin-top:3px}
@@ -376,6 +377,12 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
 <main>
 
 <section id="abstract">
+  <div class="wide rv">
+    <div class="vspair top">
+      <figure><div class="screen"><video class="gif" src="static/video/rl_vs_iws.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>Policy vs. Policy<small>Orange: trained for 29 s inside SlotWorld. Blue: trained for 15.6 h inside IWS.</small></figcaption></figure>
+      <figure><div class="screen"><video class="gif" src="static/video/rl_vs_human.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>Policy vs. Human<small>Orange: the same 29 s SlotWorld policy. Blue: a human player.</small></figcaption></figure>
+    </div>
+  </div>
   <div class="col rv">
     <h2>Abstract</h2>
     <p>World models let robots plan and learn policies without slow and costly trials on real hardware. Existing world models typically learn dynamics on top of a frozen visual representation that was never trained to be predictable, and they are either too slow to generate the millions of steps that policy learning needs or inaccurate over long horizons. We present SlotWorld, a world model that represents every frame with a few object slots and learns them jointly with their action-conditioned dynamics, predicting hundreds of steps from as little as a single frame. Because this object-centric state is small, its rollouts are up to two orders of magnitude faster than those of prior world models, fast enough for real-time interaction on consumer hardware.</p>
@@ -561,10 +568,6 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
     </div>
     </details>
     <p class="note">Each real matchup is 20 games on the physical table, so 10 is even. Training times are GPU time on RTX&nbsp;5090s.</p>
-    <div class="vspair">
-      <figure><div class="screen"><video class="gif" src="static/video/rl_vs_iws.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>Policy vs. Policy<small>Orange: trained for 29 s inside SlotWorld. Blue: trained for 15.6 h inside IWS.</small></figcaption></figure>
-      <figure><div class="screen"><video class="gif" src="static/video/rl_vs_human.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>Policy vs. Human<small>Orange: the same 29 s SlotWorld policy. Blue: a human player.</small></figcaption></figure>
-    </div>
   </div>
 </section>
 
