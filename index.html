@@ -120,6 +120,9 @@ figure{margin:0}
 .card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:clamp(16px,2.4vw,28px)}
 .screen{position:relative;background:#05060a;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
 .screen video{width:100%}
+.vshuman{max-width:720px;margin:38px auto 0}
+.vshuman video{display:block}
+.vshuman figcaption{text-align:center}
 .cols{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;font:500 13px var(--mono);color:var(--faint)}
 .cols .ours{color:var(--accent)}
 .cols div{text-align:center}
@@ -555,6 +558,7 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
     </div>
     </details>
     <p class="note">Each real matchup is 20 games on the physical table, so 10 is even. Training times are GPU time on RTX&nbsp;5090s.</p>
+    <figure class="vshuman"><div class="screen"><video class="gif" src="static/video/rl_vs_human.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>The policy trained for 29 seconds inside SlotWorld, playing a person on the real table.</figcaption></figure>
   </div>
 </section>
 
