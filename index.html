@@ -120,6 +120,13 @@ figure{margin:0}
 .card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:clamp(16px,2.4vw,28px)}
 .screen{position:relative;background:#05060a;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
 .screen video{width:100%}
+.v3{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.v3 figure{margin:0}
+.v3 video{display:block;width:100%;aspect-ratio:16/9}
+.v3 figure figcaption{margin-top:9px;font:600 15px/1.3 var(--sans);color:var(--ink)}
+.v3 figure figcaption small{display:block;font:400 13px/1.45 var(--sans);color:var(--faint);margin-top:3px}
+.v3+figcaption{margin-top:18px}
+@media(max-width:700px){.v3{grid-template-columns:1fr}}
 .vspair{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:38px}
 .vspair figure{margin:0}
 .vspair.top{margin:0 0 64px}
@@ -619,14 +626,13 @@ footer i{font:600 16px var(--sans);font-style:normal;color:#dfe4ec}
   </div>
   <div class="wide rv">
     <figure class="card">
-      <div class="r3wrap"><div class="r3">
-        <span></span><span class="ch">Observed, step 50</span><span class="ch">Ours, step 50</span><span class="ch">Slots, step 50</span><span class="ch">Observed, step 200</span><span class="ch">Ours, step 200</span><span class="ch">Slots, step 200</span>
-        <span class="rh">Cloth</span><img src="static/img/3d/cloth_obs50.jpg" alt="Cloth, Observed, step 50" loading="lazy"><img src="static/img/3d/cloth_ours50.jpg" alt="Cloth, Ours, step 50" loading="lazy"><img src="static/img/3d/cloth_slots50.jpg?v=20261222" alt="Cloth, Slots, step 50" loading="lazy"><img src="static/img/3d/cloth_obs200.jpg" alt="Cloth, Observed, step 200" loading="lazy"><img src="static/img/3d/cloth_ours200.jpg" alt="Cloth, Ours, step 200" loading="lazy"><img src="static/img/3d/cloth_slots200.jpg?v=20261222" alt="Cloth, Slots, step 200" loading="lazy">
-        <span class="rh">T-Pushing</span><img src="static/img/3d/pusht_obs50.jpg" alt="T-Pushing, Observed, step 50" loading="lazy"><img src="static/img/3d/pusht_ours50.jpg" alt="T-Pushing, Ours, step 50" loading="lazy"><img src="static/img/3d/pusht_slots50.jpg?v=20261222" alt="T-Pushing, Slots, step 50" loading="lazy"><img src="static/img/3d/pusht_obs200.jpg" alt="T-Pushing, Observed, step 200" loading="lazy"><img src="static/img/3d/pusht_ours200.jpg" alt="T-Pushing, Ours, step 200" loading="lazy"><img src="static/img/3d/pusht_slots200.jpg?v=20261222" alt="T-Pushing, Slots, step 200" loading="lazy">
-        <span class="rh">Assembly</span><img src="static/img/3d/assembly_obs50.jpg" alt="Assembly, Observed, step 50" loading="lazy"><img src="static/img/3d/assembly_ours50.jpg" alt="Assembly, Ours, step 50" loading="lazy"><img src="static/img/3d/assembly_slots50.jpg?v=20261222" alt="Assembly, Slots, step 50" loading="lazy"><img src="static/img/3d/assembly_obs200.jpg" alt="Assembly, Observed, step 200" loading="lazy"><img src="static/img/3d/assembly_ours200.jpg" alt="Assembly, Ours, step 200" loading="lazy"><img src="static/img/3d/assembly_slots200.jpg?v=20261222" alt="Assembly, Slots, step 200" loading="lazy">
-      </div></div>
-      <p class="r3hint">swipe for step 200 &rarr;</p>
-      <figcaption>Open-loop predictions at steps 50 and 200 (one validation episode each). <i>Observed</i>: the recorded 3D scene. <i>Ours</i>: the predicted scene drawn by the image head. <i>Slots</i>: the same prediction colored by slot.</figcaption>
+      <div class="v3">
+        <figure><div class="screen"><video class="gif" src="static/video/3d/all.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>All four tasks<small>Cloth, T-Pushing, Assembly and Box packing</small></figcaption></figure>
+        <figure><div class="screen"><video class="gif" src="static/video/3d/pusht.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>T-Pushing</figcaption></figure>
+        <figure><div class="screen"><video class="gif" src="static/video/3d/assembly.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>Assembly</figcaption></figure>
+        <figure><div class="screen"><video class="gif" src="static/video/3d/box.mp4#t=0.1" autoplay muted loop playsinline preload="metadata"></video></div><figcaption>Box packing</figcaption></figure>
+      </div>
+      <figcaption>Open-loop predictions over 200 steps, seen from a moving camera and slowed down. Each clip shows the predicted scene drawn by the image head, then the same prediction colored by slot. The inset (GT) is the recorded scene.</figcaption>
     </figure>
     <div class="nums n3" style="margin-top:22px">
       <div class="num"><b>0.293</b><span>image error (LPIPS<span class="cite">[<a href="#ref-zhang2018lpips" title="The Unreasonable Effectiveness of Deep Features as a Perceptual Metric">17</a>]</span>, lower is better), mean of four tasks; 3DWS<span class="cite">[<a href="#ref-wang2026hybrid" title="Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation">5</a>]</span>: 0.371. Better on every task</span></div>
